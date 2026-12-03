@@ -1,4 +1,4 @@
-name = "lunch-buddy"
+name = "hearthbeat"
 pages_build_output_dir = "public"
 compatibility_date = "2026-10-01"
 
@@ -9,6 +9,7 @@ VAPID_PUBLIC_KEY = "BGZQpJUkPTBQE26hiytVds8yZrSmp8jwIb9I1KyDM84_oD2bVKvm0DrwRQZO
 VAPID_SUBJECT = "https://hearthbeat.pages.dev"
 
 [[d1_databases]]
+# The database keeps its old name (D1 databases can't be renamed).
 binding = "DB"
 database_name = "lunch-buddy"
 database_id = "0f8fc108-3d40-473d-98ef-cde9e795c939"
