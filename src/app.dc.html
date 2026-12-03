@@ -485,6 +485,9 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
         <sc-if value="{{ bf.showChange }}" hint-placeholder-val="{{ false }}">
           <button sc-camel-on-click="{{ bf.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">✏️ Change breakfast</button>
         </sc-if>
+        <sc-if value="{{ bf.showIdeas }}" hint-placeholder-val="{{ false }}">
+          <button sc-camel-on-click="{{ bf.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">{{ bf.ideasLabel }}</button>
+        </sc-if>
       </section>
       </sc-if>
       <section id="lb-lunch" style="scroll-margin-top:12px;background:{{ secBg }};border:{{ secBorder }};border-radius:{{ secRadius }};padding:16px;box-shadow:{{ secShadow }}">
@@ -492,21 +495,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
           <h2 style="font-family:'Baloo 2',sans-serif;font-size:22px;margin:0;font-weight:800;line-height:1.1;white-space:nowrap">{{ trayTitle }}</h2>
           <span style="font-size:13px;font-weight:700;color:#8A6E5A;white-space:nowrap">{{ dayTitle }}</span>
         </div>
-        <sc-if value="{{ mMeals }}" hint-placeholder-val="{{ false }}">
-          <button aria-label="{{ mBreakfast.aria }}" sc-camel-on-click="{{ mBreakfast.onClick }}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:6px 10px;border-radius:20px;border:none;background:#FFF1C2;box-shadow:0 10px 16px -10px rgba(150,100,20,.55),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,100,20,.1);font-family:inherit;color:#3B2A20;text-align:left;cursor:pointer">
-            <span aria-hidden="true" style="width:42px;height:42px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;box-shadow:0 4px 8px -4px rgba(150,100,20,.45),inset 0 -2px 0 rgba(150,100,20,.08)">{{ mBreakfast.e }}</span>
-            <span style="flex:1;min-width:0">
-              <span style="display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7A4B12">🌅 {{ mBreakfast.label }}</span>
-              <span style="display:block;font-size:16px;font-weight:800;line-height:1.2;color:{{ mBreakfast.mainFg }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ mBreakfast.main }}</span>
-              <span style="display:block;font-size:11px;font-weight:700;color:#7A5A3A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ mBreakfast.sub }}</span>
-            </span>
-            <span aria-hidden="true" style="flex:none;font-size:20px;font-weight:800;color:#7A5A3A">›</span>
-          </button>
-        </sc-if>
-        <div style="margin:{{ lwMargin }};border:{{ lwBorder }};border-radius:{{ lwRadius }};padding:{{ lwPad }};background:{{ lwBg }};box-shadow:{{ lwShadow }}">
-        <sc-if value="{{ mMeals }}" hint-placeholder-val="{{ false }}">
-          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#E2553F;margin-bottom:2px">{{ lunchEyebrow }}</div>
-        </sc-if>
+        <div>
         <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;align-items:center;gap:10px;padding:18px 4px;font-weight:700;color:#8A6E5A">
             <span style="display:inline-block;font-size:26px;animation:lb-spin 1.2s linear infinite">🍩</span>Peeking into the cafeteria…
@@ -568,17 +557,6 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
         <a href="https://schools.mealviewer.com/school/SoutheastBullochMiddle" target="_blank" style="display:inline-block;margin-top:12px;font-size:12px;font-weight:700">Open official MealViewer ↗</a>
         </sc-if>
         </div>
-        <sc-if value="{{ mMeals }}" hint-placeholder-val="{{ false }}">
-          <button aria-label="{{ mDinner.aria }}" sc-camel-on-click="{{ mDinner.onClick }}" style="display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:6px 10px;border-radius:20px;border:none;background:#E1F0FB;box-shadow:0 10px 16px -10px rgba(40,90,140,.55),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(40,90,140,.1);font-family:inherit;color:#3B2A20;text-align:left;cursor:pointer">
-            <span aria-hidden="true" style="width:42px;height:42px;flex:none;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;box-shadow:0 4px 8px -4px rgba(40,90,140,.45),inset 0 -2px 0 rgba(40,90,140,.08)">{{ mDinner.e }}</span>
-            <span style="flex:1;min-width:0">
-              <span style="display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2D5B85">🌙 {{ mDinner.label }}</span>
-              <span style="display:block;font-size:16px;font-weight:800;line-height:1.2;color:{{ mDinner.mainFg }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ mDinner.main }}</span>
-              <span style="display:block;font-size:11px;font-weight:700;color:#4A6680;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ mDinner.sub }}</span>
-            </span>
-            <span aria-hidden="true" style="flex:none;font-size:20px;font-weight:800;color:#4A6680">›</span>
-          </button>
-        </sc-if>
       </section>
       <sc-if value="{{ showDinner }}" hint-placeholder-val="{{ false }}">
       <section id="lb-dinner" aria-label="Dinner at home" style="scroll-margin-top:12px;border-radius:30px;padding:16px;background:radial-gradient(120% 70% at 50% 0%,rgba(255,210,140,.42) 0%,rgba(255,210,140,0) 62%),linear-gradient(180deg,#FFF9F1 0%,#FCEEE0 100%);border:1px solid #F0DCC6;box-shadow:0 22px 30px -18px rgba(110,55,25,.45),0 6px 14px -4px rgba(110,55,25,.14),inset 0 1px 0 #fff,inset 0 -4px 10px rgba(190,120,80,.12);display:flex;flex-direction:column;gap:12px">
@@ -613,6 +591,9 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
         </sc-if>
         <sc-if value="{{ dn.showChange }}" hint-placeholder-val="{{ false }}">
           <button sc-camel-on-click="{{ dn.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">✏️ Change tonight’s dinner</button>
+        </sc-if>
+        <sc-if value="{{ dn.showIdeas }}" hint-placeholder-val="{{ false }}">
+          <button sc-camel-on-click="{{ dn.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">{{ dn.ideasLabel }}</button>
         </sc-if>
       </section>
       </sc-if>
@@ -3051,6 +3032,11 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const unionList = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])];
 const mergeDays = (a, b) => { const o = { ...(isObj(b) ? b : {}) }; Object.entries(isObj(a) ? a : {}).forEach(([k, v]) => { o[k] = Array.isArray(v) ? unionList(v, o[k]) : v; }); return o; };
 const mergeKeep = (a, b) => ({ ...(isObj(b) ? b : {}), ...(isObj(a) ? a : {}) });
+// Breakfast and dinner at home on a phone that isn't in a family: { breakfast: { 'YYYY-MM-DD': 'Pancakes' }, dinner: { … } }.
+const HOME_MEALS = ['breakfast', 'dinner'];
+const cleanHome = o => Object.fromEntries(HOME_MEALS.map(m => [m, Object.fromEntries(Object.entries(isObj(o) && isObj(o[m]) ? o[m] : {})
+  .filter(([d, v]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && typeof v === 'string' && v.trim()).map(([d, v]) => [d, v.replace(/\s+/g, ' ').trim().slice(0, 40)]))]));
+const mergeHome = (a, b) => { const x = cleanHome(a), y = cleanHome(b); return Object.fromEntries(HOME_MEALS.map(m => [m, mergeKeep(x[m], y[m])])); };
 const maxMap = (a, b) => { const o = { ...(isObj(b) ? b : {}) }; Object.entries(isObj(a) ? a : {}).forEach(([k, v]) => { o[k] = Math.max(Number(v) || 0, Number(o[k]) || 0); }); return o; };
 // ── Calendar (Plan tab): events and important days. In a family it's the family calendar (on the family server);
 // events marked "Just me", and every event on a phone that isn't in a family, stay in this phone's saved data. ──
@@ -3104,11 +3090,12 @@ function mergeSaved(loc, rem) {
     stickers, holos: mergeKeep(loc.holos, rem.holos), peck, myBadges,
     sched: cleanSched(mergeKeep(cleanSched(loc.sched), cleanSched(rem.sched))),
     cal: mergeCal(loc.cal, rem.cal),
+    home: mergeHome(loc.home, rem.home),
     ...(l => ({ passions: l, passion: l[0] || '' }))((l => l.length ? l : cleanPassions(rem.passions, rem.passion))(cleanPassions(loc.passions, loc.passion)))
   };
 }
 const hasStuff = d => !!d && (['favs', 'eaten', 'badges', 'questDone', 'stickers', 'holos', 'sched', 'cal'].some(k => isObj(d[k]) && Object.keys(d[k]).length)
-  || ['myIdeas', 'myBadges'].some(k => Array.isArray(d[k]) && d[k].length) || cleanPassions(d.passions, d.passion).length > 0 || (isObj(d.peck) && (Number(d.peck.pts) > 0 || Object.keys(d.peck.best || {}).length > 0)));
+  || ['myIdeas', 'myBadges'].some(k => Array.isArray(d[k]) && d[k].length) || cleanPassions(d.passions, d.passion).length > 0 || HOME_MEALS.some(m => Object.keys(cleanHome(d.home)[m]).length) || (isObj(d.peck) && (Number(d.peck.pts) > 0 || Object.keys(d.peck.best || {}).length > 0)));
 const fmtMove = v => { const c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); return c.length > 4 ? c.slice(0, 4) + '-' + c.slice(4) : c; };
 // ── Badges kids design themselves ──
 const MB_MAX = 12;
@@ -3809,7 +3796,7 @@ class Component extends DCLogic {
       stickers: Object.fromEntries(Object.entries(saved.stickers || {}).map(([d, id]) => [d, LEGACY_Q[id] || id])),
       peck: { pts: 0, best: {}, log: {}, plays: 0, ...migratePeck(saved.peck) }, myBadges: saved.myBadges || [],
       nestView: 'quests', bSheet: false, bDraft: { ...MB_BLANK }, game: null,
-      sched: cleanSched(saved.sched), cal: cleanCal(saved.cal), passions: (l => l.length ? l : [''])(cleanPassions(saved.passions, saved.passion)), calM: firstOfMonth(now), calSel: null, calSheet: null, fpWs: monOf(now), fpIdx: (wd + 6) % 7, fpSheet: null, fpKid: null, fpKidSched: {}, fpKidPassion: {}, famCal: [], fpNotes: [], fpTag: '', fpDeals: { me: cleanDeals(lsGet(DKEY, {})) }, fpAsks: { me: cleanAsks(lsGet(AKEY, {})) }, fpAskOpen: '', fpAskDraft: '', fpTalk: { me: cleanTalk(lsGet(TKEY, {})) }, fpPhotoData: {}, fpThread: null, fpThDraft: '',
+      sched: cleanSched(saved.sched), cal: cleanCal(saved.cal), home: cleanHome(saved.home), passions: (l => l.length ? l : [''])(cleanPassions(saved.passions, saved.passion)), calM: firstOfMonth(now), calSel: null, calSheet: null, fpWs: monOf(now), fpIdx: (wd + 6) % 7, fpSheet: null, fpKid: null, fpKidSched: {}, fpKidPassion: {}, famCal: [], fpNotes: [], fpTag: '', fpDeals: { me: cleanDeals(lsGet(DKEY, {})) }, fpAsks: { me: cleanAsks(lsGet(AKEY, {})) }, fpAskOpen: '', fpAskDraft: '', fpTalk: { me: cleanTalk(lsGet(TKEY, {})) }, fpPhotoData: {}, fpThread: null, fpThDraft: '',
       fpNoteDraft: '', fpNoteEdit: false, fpReplyFor: null, fpReplyDraft: '', fpReplyEdit: null, fpBusy: false, tick: 0,
       frWeeks: {}, frBoard: [], frTotals: {}, frSheet: null, frBusy: false, frBoardOpen: false, frPost: '', frReflOpen: false, nestWs: monOf(now),
       rates: cleanRates(lsGet(RKEY, null)), ratesBusy: false, fpRulesOpen: false, rateDraft: null,
@@ -4127,9 +4114,9 @@ class Component extends DCLogic {
     return { emoji, text, when: ago(e.at), isNew, bg: isNew ? '#FFF1C2' : '#FFF7EC' };
   }
   saveData() {
-    const { favs, eaten, badges, myIdeas, seenMs, questDone, stickers, holos, peck, myBadges, sched, cal } = this.state;
+    const { favs, eaten, badges, myIdeas, seenMs, questDone, stickers, holos, peck, myBadges, sched, cal, home } = this.state;
     const passions = cleanPassions(this.state.passions);   // passion (the first one) keeps older app versions working
-    return { v: 2, favs, eaten, badges, myIdeas, seenMs, questDone, stickers, holos, peck, myBadges, sched, cal, passions, passion: passions[0] || '' };
+    return { v: 2, favs, eaten, badges, myIdeas, seenMs, questDone, stickers, holos, peck, myBadges, sched, cal, home, passions, passion: passions[0] || '' };
   }
   persist() {
     try { localStorage.setItem(KEY, JSON.stringify(this.saveData())); } catch (e) {}
@@ -5133,6 +5120,35 @@ class Component extends DCLogic {
       .then(() => this.flash('🍽️ Plate cleared'))
       .catch(() => { this.artMealSet(meal, day, prev); this.flash('⚠️ Couldn’t save that. Please try again.'); });
   }
+  // The same plates in the family app: in a family, parents set the family's dish for the day (the one chosen in
+  // rhythm meals; a replaced dish nobody voted for is removed); on a phone that isn't in a family, it's saved on the phone.
+  famChosen(meal, day) { const wk = this.state.frWeeks[iso(this.state.weekStart)]; return (wk ? wk.meals : []).find(m => m.day === day && m.slot === meal && m.chosen) || null; }
+  plateSave(meal, day) {
+    const t = String(this.state.mealDraft[meal] || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!t) { this.flash('✏️ Type the dish first'); return; }
+    const msg = meal === 'breakfast' ? `🍳 Breakfast is ${t}` : `🍲 Dinner is ${t}`, done = () => this.setState(s => ({ mealDraft: { ...s.mealDraft, [meal]: null } }));
+    if (this.famActive()) {
+      const old = this.famChosen(meal, day);
+      if (old && old.title === t) { done(); return; }
+      this.frDo(async () => {
+        await this.api('POST', 'rhythm/meal', { day, slot: meal, title: t });
+        if (old && !old.votes.length) await this.api('POST', 'rhythm/meal/delete', { id: old.id }).catch(() => {});
+        done();
+      }, msg);
+      return;
+    }
+    this.setState(s => ({ home: { ...s.home, [meal]: { ...s.home[meal], [day]: t } }, mealDraft: { ...s.mealDraft, [meal]: null } }), () => { this.persist(); this.flash(msg); });
+  }
+  plateClear(meal, day) {
+    this.setState(s => ({ mealDraft: { ...s.mealDraft, [meal]: null } }));
+    if (this.famActive()) {
+      const old = this.famChosen(meal, day); if (!old) return;
+      this.frDo(() => this.api('POST', old.votes.length ? 'rhythm/meal/choose' : 'rhythm/meal/delete', { id: old.id }), '🍽️ Plate cleared');
+      return;
+    }
+    if (!this.state.home[meal][day]) return;
+    this.setState(s => { const m = { ...s.home[meal] }; delete m[day]; return { home: { ...s.home, [meal]: m } }; }, () => { this.persist(); this.flash('🍽️ Plate cleared'); });
+  }
   async artKidsSave(kids, msg) {
     const db = this._artDb; if (!db || !this.state.art || !this.state.art.parent) return;
     try {
@@ -5898,17 +5914,6 @@ class Component extends DCLogic {
         onOpen: () => mine ? this.frTaskOpen(fk, t) : this.flash(`👀 ${memName(t.memberId)} planned this`)
       };
     };
-    // Breakfast and dinner (family plans) for the day picked on the Menu tab, around its school tray.
-    const mealDay = iso(add(s.weekStart, s.dayIdx)), mWk = famAct ? s.frWeeks[iso(s.weekStart)] : null;
-    const mealRow = (slot, e, label) => {
-      const list = mWk ? mWk.meals.filter(m => m.day === mealDay && m.slot === slot) : [], pick = list.find(m => m.chosen), ideas = list.filter(m => !m.chosen);
-      const top = ideas.slice().sort((a, b) => b.votes.length - a.votes.length)[0];
-      return {
-        e: pick ? emojiFor(pick.title) : e, label, main: pick ? pick.title : 'Not planned yet', mainFg: pick ? '#3B2A20' : '#B49A86',
-        sub: ideas.length ? `${ideas.length} idea${ideas.length > 1 ? 's' : ''} up for a vote${top && top.votes.length ? ` · ♡ ${top.votes.length} for ${top.title}` : ''}` : pick ? 'Tap to vote or change' : 'Tap to add a dish',
-        aria: `${label}: ${pick ? pick.title : 'not planned yet'}. Open ${label.toLowerCase()} plans`, onClick: () => this.frMealOpen(mealDay, slot)
-      };
-    };
     // Credits for the selected day. Parents score; kids see their own, read-only.
     const crSample = famParent && !viewKid, crFuture = fk > tIso;
     const crList = crSample ? CR_SAMPLE.filter(r => r[0] === s.fpIdx).map(([, item, pts, reason], i) => ({ id: `x${i}`, item, pts, reason, by: frMe.id, byName: 'You' }))
@@ -5938,13 +5943,7 @@ class Component extends DCLogic {
       frHlView: hl ? taskView(hl) : { e: '', title: '', sub: '' },
       frHlOpen: () => hl && (canTouch(hl) ? this.frTaskOpen(fk, hl) : this.flash(`👀 ${memName(hl.memberId)} planned this`)),
       frAddTask: () => this.frTaskOpen(fk, null),
-      // Menu tab: breakfast and dinner wrap around the school tray once the family is on.
-      mMeals: famAct, mBreakfast: mealRow('breakfast', '🍳', 'Breakfast'), mDinner: mealRow('dinner', '🍽️', 'Dinner'),
-      trayTitle: famAct ? '🍴 What’s on the menu?' : '🍽️ School tray', lunchEyebrow: s.dayIdx > 4 ? '☀️ Lunch' : '☀️ Lunch · school tray',
-      // On its own the whole card is the porcelain tray; in the family menu card the lunch part is.
-      secBg: PORC_BG, secBorder: '1px solid #E8DFD3', secRadius: '30px', secShadow: PORC_SHADOW,
-      lwMargin: famAct ? '10px 0 14px' : '0', lwBorder: famAct ? '1px solid #E8DFD3' : 'none', lwPad: famAct ? '10px' : '0', lwBg: famAct ? PORC_BG : 'transparent',
-      lwShadow: famAct ? PORC_SHADOW : 'none', lwRadius: famAct ? '26px' : '0',
+      trayTitle: '🍽️ School tray', secBg: PORC_BG, secBorder: '1px solid #E8DFD3', secRadius: '30px', secShadow: PORC_SHADOW,
       frDayLabel: `${FDAYS[s.fpIdx]}, ${MON[fpD.getMonth()]} ${fpD.getDate()}`,
       frTasks: dayTasks.map(taskView), frNoTasks: famAct && !dayTasks.length,
       frTaskCount: dayTasks.length ? `${dayTasks.filter(t => t.done).length} of ${dayTasks.length} done` : '',
@@ -6357,20 +6356,29 @@ class Component extends DCLogic {
       sourceNote: s.loading ? 'Loading menu…' : src === 'live' ? '🟢 Live from MealViewer' : '🟠 Sample menu · live menu unavailable',
       sourceColor: src === 'live' ? '#2E8A5E' : '#B86A12',
       ...(() => {
-        const art = !famWk && s.art, par = !!(art && art.parent);
+        // Breakfast and dinner at home, on plates around the school tray. In the artifact copy its editors (the parents)
+        // type the dish; in a family, parents do (everyone can suggest dishes and vote); on a phone that isn't in a
+        // family, whoever has the phone types it and it's saved there.
+        const art = !famWk && s.art, fam = !art && famAct, solo = !art && !fam;
+        const par = art ? !!art.parent : fam ? famParent : true, fWk = fam ? s.frWeeks[iso(s.weekStart)] : null;
         const plate = (meal, c) => {
-          const it = art ? (s.artMeals[meal] || {})[k] || null : null, d = s.mealDraft[meal], editing = d !== null && d !== undefined;
+          const fl = fWk ? fWk.meals.filter(m => m.day === k && m.slot === meal) : [], pick = fl.find(m => m.chosen), ideas = fl.filter(m => !m.chosen);
+          const it = art ? (s.artMeals[meal] || {})[k] || null : fam ? (pick ? { t: pick.title } : null) : s.home[meal][k] ? { t: s.home[meal][k] } : null;
+          const d = s.mealDraft[meal], editing = d !== null && d !== undefined;
           const setD = v => this.setState(x => ({ mealDraft: { ...x.mealDraft, [meal]: v } }));
           return {
             day: `${FDAYSL[s.dayIdx]}, ${MON[day.getMonth()]} ${day.getDate()}`, emoji: it ? foodPic(it.t, meal[0] + k) : '🍽️', emojiOp: it ? '1' : '.32',
-            title: it ? it.t : par ? c.ask : c.surprise, sub: it ? c.love : par ? 'Type the dish below. Everyone sees it here.' : c.wait,
+            title: it ? it.t : par ? c.ask : c.surprise, sub: it ? c.love : par ? (solo ? 'Type the dish below.' : 'Type the dish below. Everyone sees it here.') : c.wait,
             showForm: par && (editing || !it), showChange: par && !!it && !editing, cancelShow: par && editing && !!it,
             val: d ?? '', ph: c.ph, onInput: e => setD(e.target.value),
-            save: () => this.artMealSave(meal, k), change: () => setD(it ? it.t : ''), cancel: () => setD(null), remove: () => this.artMealClear(meal, k)
+            save: () => art ? this.artMealSave(meal, k) : this.plateSave(meal, k), change: () => setD(it ? it.t : ''), cancel: () => setD(null),
+            remove: () => art ? this.artMealClear(meal, k) : this.plateClear(meal, k),
+            showIdeas: fam && (!par || ideas.length > 0) && !editing,
+            ideasLabel: ideas.length ? `💡 ${ideas.length} idea${ideas.length > 1 ? 's' : ''} up for a vote ›` : '💡 Suggest a dish ›', onIdeas: () => this.frMealOpen(k, meal)
           };
         };
         return {
-          showDinner: !!art, showBreakfast: !!art,
+          showDinner: true, showBreakfast: true,
           bf: plate('breakfast', { ask: 'What’s for breakfast?', surprise: 'Breakfast is a surprise', love: 'Made fresh this morning ☀️', wait: 'A parent will put breakfast here.', ph: 'e.g. Pancakes and berries' }),
           dn: plate('dinner', { ask: 'What’s cooking tonight?', surprise: 'Dinner’s a surprise tonight', love: 'Made with love at home 💛', wait: 'A parent will put tonight’s dinner here.', ph: 'e.g. Chicken soup and rice' })
         };
