@@ -6,7 +6,7 @@ compatibility_date = "2026-10-01"
 # Public half of the push-alert (VAPID) key pair. The private half is the
 # VAPID_PRIVATE_JWK secret: `wrangler pages secret put VAPID_PRIVATE_JWK`.
 VAPID_PUBLIC_KEY = "BGZQpJUkPTBQE26hiytVds8yZrSmp8jwIb9I1KyDM84_oD2bVKvm0DrwRQZOsZdNCr7uBf3xH_tKRTikdGTWdXo"
-VAPID_SUBJECT = "https://lunch-buddy.pages.dev"
+VAPID_SUBJECT = "https://hearthbeat.pages.dev"
 
 [[d1_databases]]
 binding = "DB"

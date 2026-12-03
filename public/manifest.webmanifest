@@ -1,7 +1,7 @@
 {
-  "name": "Lunch Buddy",
-  "short_name": "Lunch Buddy",
-  "description": "Southeast Bulloch Middle's school lunch menu, add-on ideas, quests and badges, shared with your family.",
+  "name": "Hearthbeat",
+  "short_name": "Hearthbeat",
+  "description": "Your family's daily rhythm: meals, after-school plans, goals and games, shared at home.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

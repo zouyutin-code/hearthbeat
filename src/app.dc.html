@@ -5,7 +5,7 @@
 <script src="f5a507da-3657-46d6-8f3e-81a8c25fcf6d"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Lunch Buddy">
+<meta name="apple-mobile-web-app-title" content="Hearthbeat">
 </head>
 <body>
 <x-dc>
@@ -386,7 +386,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#FFD166">
-<title>Lunch Buddy</title>
+<title>Hearthbeat</title>
 </helmet>
 
 <div style="max-width:440px;margin:0 auto;min-height:100vh;background:#FFF7EC;position:relative;padding-bottom:96px;box-shadow:0 0 0 1px #F1D9C2">
@@ -395,7 +395,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7A4B12">
       <span>🏫</span><span>Southeast Bulloch Middle</span>
     </div>
-    <h1 style="font-family:'Baloo 2',sans-serif;font-size:36px;line-height:1;margin:6px 0 0;font-weight:800;color:#3B2A20">Lunch Buddy</h1>
+    <h1 style="font-family:'Baloo 2',sans-serif;font-size:36px;line-height:1;margin:6px 0 0;font-weight:800;color:#3B2A20">Hearthbeat</h1>
     <div style="font-size:14px;font-weight:700;color:#7A4B12;margin-top:4px">Yum-o-meter: {{ yumLine }}</div>
     <div role="img" aria-label="A bento box, a hamburger and a sandwich, with fresh lettuce and tomato" style="position:relative;height:150px;max-width:350px;margin:6px auto 0;pointer-events:none">
       <div style="position:absolute;left:50%;top:50%;width:300px;height:170px;margin:-85px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,252,235,.95) 0%,rgba(255,240,190,.55) 45%,rgba(255,231,160,0) 100%);z-index:0"></div>
@@ -2004,7 +2004,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
           </label>
           <button sc-camel-on-click="{{ redeemMove }}" style="height:52px;border-radius:18px;border:none;background:linear-gradient(180deg,#5AD4A2 0%,#33B47F 100%);box-shadow:0 12px 18px -9px rgba(30,130,85,.6),inset 0 1px 0 rgba(255,255,255,.4);color:#3B2A20;font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;cursor:pointer;opacity:{{ famBusyOp }}">{{ redeemLabel }}</button>
         </section>
-        <div style="font-size:12px;font-weight:600;color:#8A6E5A;line-height:1.4;padding:0 4px">Lunch Buddy backs up this phone’s ideas, badges, plans and game points using a random key saved on this phone: no name, email or password. Families also share nicknames, lunch add-on picks, the family calendar (not events marked Just me), kids’ Flight Plans with their parents (who can add to them), and notes, cheers and project photos between them. Use a first name or nickname, not a full name.</div>
+        <div style="font-size:12px;font-weight:600;color:#8A6E5A;line-height:1.4;padding:0 4px">Hearthbeat backs up this phone’s ideas, badges, plans and game points using a random key saved on this phone: no name, email or password. Families also share nicknames, lunch add-on picks, the family calendar (not events marked Just me), kids’ Flight Plans with their parents (who can add to them), and notes, cheers and project photos between them. Use a first name or nickname, not a full name.</div>
       </sc-if>
 
       <sc-if value="{{ famPending }}" hint-placeholder-val="{{ false }}">
@@ -2812,6 +2812,39 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
       </div>
     </div>
   </sc-if>
+
+  <sc-if value="{{ hbShow }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Lunch Buddy is now Hearthbeat" style="position:fixed;inset:0;z-index:50;background:radial-gradient(120% 70% at 50% 0%,#FFE3A0 0%,#FFF4DE 55%,#FBF3E8 100%);display:flex;align-items:center;justify-content:center;padding:24px 20px;overflow:auto">
+      <div style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center;color:#3B2A20;margin:auto">
+        <div aria-hidden="true" style="font-size:56px;line-height:1">🔥</div>
+        <h2 style="font-family:'Baloo 2',sans-serif;font-size:28px;line-height:1.1;margin:0;font-weight:800">Lunch Buddy is now Hearthbeat</h2>
+        <sc-if value="{{ hbBusy }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:15px;font-weight:700;color:#7A4B12">Moving you over with your family and your saved stuff…</div>
+        </sc-if>
+        <sc-if value="{{ hbErr }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:15px;font-weight:700;color:#8A2E1F;line-height:1.4">Your stuff can’t move without the internet. Check your connection, then try again.</div>
+          <button sc-camel-on-click="{{ hbRetry }}" style="height:52px;border-radius:18px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);box-shadow:0 12px 18px -9px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55);color:#3B2A20;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:18px;cursor:pointer;padding:0 22px">Try again</button>
+          <a href="{{ hbUrl }}" style="font-size:14px;font-weight:800;color:#7A4B12">Open Hearthbeat anyway</a>
+        </sc-if>
+        <sc-if value="{{ hbSteps }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:15px;font-weight:700;color:#7A4B12;line-height:1.4">This old Home Screen icon is retiring. Move to the new app:</div>
+          <div style="display:flex;flex-direction:column;gap:8px;text-align:left">
+            <div style="background:#fff;border:1px solid #EAD9C2;border-radius:18px;padding:12px 14px;box-shadow:0 10px 16px -12px rgba(80,55,30,.45);font-size:15px;font-weight:700;line-height:1.4;color:#3B2A20">1. Open <b>Safari</b> and go to <b>{{ hbHost }}</b></div>
+            <sc-if value="{{ hbHasCode }}" hint-placeholder-val="{{ true }}">
+              <div style="background:#fff;border:1px solid #EAD9C2;border-radius:18px;padding:12px 14px;box-shadow:0 10px 16px -12px rgba(80,55,30,.45);font-size:15px;font-weight:700;line-height:1.4;color:#3B2A20">2. Open the 👪 Family tab. Under “Moving phones?”, type this code:
+                <div style="font-family:ui-monospace,Menlo,monospace;font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;margin-top:6px">{{ hbCode }}</div>
+                <div style="font-size:12px;font-weight:700;color:#8A6E5A;text-align:center">It works once, for 15 minutes.</div>
+              </div>
+            </sc-if>
+            <div style="background:#fff;border:1px solid #EAD9C2;border-radius:18px;padding:12px 14px;box-shadow:0 10px 16px -12px rgba(80,55,30,.45);font-size:15px;font-weight:700;line-height:1.4;color:#3B2A20">Then tap Share, then “Add to Home Screen”, and delete this old Lunch Buddy icon.</div>
+          </div>
+          <sc-if value="{{ hbHasCode }}" hint-placeholder-val="{{ true }}">
+            <button sc-camel-on-click="{{ hbRetry }}" style="align-self:center;height:44px;padding:0 20px;border-radius:14px;border:none;background:#fff;box-shadow:0 6px 12px -7px rgba(150,100,20,.5);font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer">🔄 New code</button>
+          </sc-if>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script="" data-props="{&quot;badgeThreshold&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:4,&quot;min&quot;:3,&quot;max&quot;:5,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rewards&quot;},&quot;liveFetch&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Menu&quot;},&quot;showQuickIdeas&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Menu&quot;}}">
@@ -3016,12 +3049,17 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const mdy = d => `${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${d.getFullYear()}`;
 const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = x.getDay(); return add(x, w === 0 ? 1 : w === 6 ? 2 : 1 - w); };
-// ── Family sharing (works where the /api backend exists, i.e. lunch-buddy.pages.dev) ──
+// ── Family sharing (works where the /api backend exists, i.e. hearthbeat.pages.dev) ──
 const FKEY = 'lunchbuddy-family';
 const FDIRTY = 'lunchbuddy-family-dirty';
 const VKEY = 'lunchbuddy-backup';   // personal backup for phones not in a family: { token, bAt, bDirty }
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+// ── Lunch Buddy is now Hearthbeat (Dec 2026). The old address hands each phone over to the new one with a one-time move code. ──
+const HB_HOST = 'hearthbeat.pages.dev';
+const HB_OLD = (() => { try { const h = location.hostname; return /(^|\.)lunch-buddy\.pages\.dev$/.test(h) || (h === 'localhost' && localStorage.getItem('hb-test-old') === '1'); } catch (e) { return false; } })();
+const hbDest = () => { const h = location.hostname; if (h === 'localhost') return `http://127.0.0.1:${location.port}`; return 'https://' + (/^family-sharing\./.test(h) ? 'family-sharing.' : '') + HB_HOST; };
+const hbAlone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
 const isStandalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } };
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const b64uToBytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -3806,7 +3844,8 @@ class Component extends DCLogic {
       art: null, frArtKidDraft: '', frArtDel: null, artMeals: { breakfast: {}, dinner: {} }, mealDraft: { breakfast: null, dinner: null }, shelfIdx: 0,
       famOk: false, fam: null, famBusy: false, famErr: '', famEvents: [], famLastSeen: 0, famPlans: [], pushState: 'unknown',
       backupAt: ((lsGet(FKEY, {}) || {}).token ? (lsGet(FKEY, {}) || {}).bAt : (lsGet(VKEY, {}) || {}).bAt) || 0, moveCode: null,
-      famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }, famInvited: false
+      famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }, famInvited: false,
+      hbOld: HB_OLD, hbMove: HB_OLD ? { busy: true } : null
     };
     // Version 2 merged Quests + Aviary into the Nest and added goal badges. Goals already met count as seen,
     // so nobody opens the update to a pile of pop-ups.
@@ -3839,7 +3878,7 @@ class Component extends DCLogic {
     try {
       r = await fetch('/api/' + path, { method, cache: 'no-store', keepalive: !!keepalive, headers: { 'content-type': 'application/json', ...(tok ? { authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
     } catch (e) {
-      const err = new Error('Can’t reach Lunch Buddy right now. Check your internet and try again.'); err.code = 'offline'; throw err;
+      const err = new Error('Can’t reach Hearthbeat right now. Check your internet and try again.'); err.code = 'offline'; throw err;
     }
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok) { const err = new Error((j && j.message) || 'Something went wrong. Please try again.'); err.code = j && j.error; err.status = r.status; throw err; }
@@ -3861,12 +3900,16 @@ class Component extends DCLogic {
   setFamForm(p) { this.setState(s => ({ famForm: { ...s.famForm, ...p } })); }
   async famInit() {
     let q = null; try { q = new URLSearchParams(location.search); } catch (e) {}
-    const join = q && q.get('join'), tab = q && q.get('tab');
+    const join = q && q.get('join'), tab = q && q.get('tab'), q0 = location.search || '';
+    // Arriving from the old Lunch Buddy address: #hbmove=ABCD-2345 (this phone's one-time move code) or #hbmove= (nothing to move).
+    const hm = HB_OLD ? null : /^#hbmove=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})?$/.exec(location.hash || '');
+    if (hm && hm[1]) this.setState(s => ({ tab: 'family', famForm: { ...s.famForm, moveCode: hm[1].toUpperCase() } }));
     if (join) this.setState(s => ({ tab: 'family', famInvited: true, famForm: { ...s.famForm, role: '', code: join.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) } }));
     else if (tab === 'family' || tab === 'plan') this.setState({ tab });
-    if (join || tab) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    if (join || tab || hm) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     let ok = false;
     try { const r = await fetch('/api/health', { cache: 'no-store' }); const j = await r.json(); ok = !!(r.ok && j && j.family); } catch (e) {}
+    if (!ok && HB_OLD) { this.setState({ hbMove: { err: true } }); return; }
     if (!ok) { if (this.state.tab === 'family') this.setState({ tab: 'menu' }); this.artInit(); return; }
     this.setState({ famOk: true });
     if ('serviceWorker' in navigator) {
@@ -3883,7 +3926,29 @@ class Component extends DCLogic {
     });
     this._famTimer = setInterval(() => { if (document.visibilityState === 'visible') this.famRefresh(); }, 60000);
     await this.famRefresh();
+    if (HB_OLD) { await this.hbForward(q0); return; }
+    if (hm) { if (hm[1] && !(this.state.fam && this.state.fam.me)) await this.redeemMove(); else if (!hm[1]) this.flash('🔥 Lunch Buddy is now Hearthbeat'); }
     if (join && !(this.state.fam && this.state.fam.me)) setTimeout(() => { const el = document.getElementById('fam-join'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
+  }
+  // Old address only: back up this phone, make it a one-time move code and send it to Hearthbeat,
+  // where it signs in and brings the saved stuff back. Home Screen icons get the steps instead.
+  async hbForward(q0) {
+    const alone = hbAlone(), dest = hbDest();
+    this.setState({ hbMove: { busy: true } });
+    let code = '';
+    try {
+      const mode = this.backupMode();
+      if (mode === 'family') { await this.backupNow(); code = (await this.api('POST', 'move/create', {})).code || ''; }
+      else if (mode === 'vault' && this.vSession().token) {
+        // Only an existing personal backup moves; the old address never starts a new one.
+        const t = this.vSession().token;
+        try { await this.api('PUT', 'vault', { data: this.saveData() }, false, t); code = (await this.api('POST', 'vault/move', {}, false, t)).code || ''; }
+        catch (e) { if (e.code !== 'no_vault') throw e; lsSet(VKEY, null); }
+      }
+    } catch (e) { this.setState({ hbMove: { err: true } }); return; }
+    const url = `${dest}/${q0 || ''}#hbmove=${code}`;
+    if (!alone) { location.replace(url); return; }
+    this.setState({ hbMove: { code, url } });
   }
   async famRefresh() {
     if (!this.famToken()) {
@@ -4093,8 +4158,8 @@ class Component extends DCLogic {
   async shareInvite() {
     const f = this.state.fam; if (!f || !f.family.code) return;
     const url = `${location.origin}/?join=${f.family.code}`;
-    const text = `Join ${f.family.name} on Lunch Buddy! Open the link, or enter code ${f.family.code} on the Family tab.`;
-    try { if (navigator.share) { await navigator.share({ title: 'Lunch Buddy', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const text = `Join ${f.family.name} on Hearthbeat! Open the link, or enter code ${f.family.code} on the Family tab.`;
+    try { if (navigator.share) { await navigator.share({ title: 'Hearthbeat', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(`${text} ${url}`); this.flash('📋 Invite copied'); } catch (e) { this.flash(`Code: ${f.family.code}`); }
   }
   itemEmoji(t) { return ([...this.state.myIdeas, ...IDEAS].find(i => i.title === t) || {}).emoji || emojiFor(t); }
@@ -4178,7 +4243,7 @@ class Component extends DCLogic {
       if (!m) await this.backupNow();
       if (!m && this.backupMode() === 'vault') {
         const v = this.vSession();
-        if (!v.token) throw new Error(hasStuff(this.saveData()) ? 'Can’t reach Lunch Buddy right now. Check your internet and try again.' : 'There’s nothing to move yet. Save an idea, a badge or a game score first.');
+        if (!v.token) throw new Error(hasStuff(this.saveData()) ? 'Can’t reach Hearthbeat right now. Check your internet and try again.' : 'There’s nothing to move yet. Save an idea, a badge or a game score first.');
         this.setState({ moveCode: await this.api('POST', 'vault/move', {}, false, v.token) });
         return;
       }
@@ -5086,7 +5151,7 @@ class Component extends DCLogic {
     if (route === 'POST rhythm/goal/done') { await goals.doc(String(b.id || '')).update({ done: !!b.done }); return { ok: true }; }
     if (route === 'POST rhythm/goal/delete') { await goals.doc(String(b.id || '')).delete(); return { ok: true }; }
     if (route === 'PUT rhythm/rates') { const rates = cleanRates(b); await db.doc(ART_RATES).set({ ...rates, by: a.me, at: t }); return { rates }; }
-    throw new Error('That needs the Lunch Buddy family app.');
+    throw new Error('That needs the Hearthbeat family app.');
   }
   // Idea kitchen: one idea at a time on the board; swipe, or use the arrows under it.
   onShelfScroll(e) {
@@ -6207,9 +6272,9 @@ class Component extends DCLogic {
     };
     const pushTexts = {
       unknown: 'Checking this device…',
-      'needs-install': 'On iPhone, add Lunch Buddy to your Home Screen first: tap Share, then “Add to Home Screen”, and open it from there. Then come back here to turn on alerts.',
+      'needs-install': 'On iPhone, add Hearthbeat to your Home Screen first: tap Share, then “Add to Home Screen”, and open it from there. Then come back here to turn on alerts.',
       unsupported: 'This browser can’t show phone alerts. You’ll still see updates here and on the Family tab.',
-      denied: 'Alerts are blocked for Lunch Buddy. Allow notifications for this app in your phone’s settings, then reopen it.',
+      denied: 'Alerts are blocked for Hearthbeat. Allow notifications for this app in your phone’s settings, then reopen it.',
       off: 'Get an alert on this phone when your kids plan a lunch add-on, reply to your notes, or ask to join.',
       on: '✅ Phone alerts are on for this device.'
     };
@@ -6484,7 +6549,7 @@ class Component extends DCLogic {
       bTypes: MB_TYPES.map(t => ({ e: t.e, label: t.label, pressed: bd.type === t.id ? 'true' : 'false', bg: bd.type === t.id ? 'linear-gradient(180deg,#4A3628 0%,#33241A 100%)' : '#fff', fg: bd.type === t.id ? '#FFD166' : '#3B2A20', shadow: bd.type === t.id ? '0 10px 16px -8px rgba(40,25,15,.6),inset 0 1px 0 rgba(255,255,255,.15)' : '0 8px 14px -9px rgba(80,55,30,.45),inset 0 -2px 0 rgba(120,90,60,.07)', onClick: () => this.setBDraft({ type: t.id, goal: t.def }) })),
       bdOwn: bd.type === 'own', bTask: bd.task, onBTask: e => this.setBDraft({ task: e.target.value }),
       bMinus: () => this.setBDraft({ goal: Math.max(bt.step, bd.goal - bt.step) }), bPlus: () => this.setBDraft({ goal: Math.min(bt.max, bd.goal + bt.step) }),
-      bHelp: bd.type === 'own' ? 'Tap “+1 today” in the Nest on each day you do it.' : 'Counts from today on, and fills in by itself as you use Lunch Buddy.',
+      bHelp: bd.type === 'own' ? 'Tap “+1 today” in the Nest on each day you do it.' : 'Counts from today on, and fills in by itself as you use Hearthbeat.',
       saveBadge: () => this.saveMyBadge(), bSaveBg: bdReady ? 'linear-gradient(180deg,#FFD873 0%,#F4B740 100%)' : '#F3E6D3', bSaveOp: bdReady ? 1 : 0.7, bSaveShadow: bdReady ? '0 12px 18px -9px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55)' : 'inset 0 -2px 0 rgba(120,90,60,.08)',
       goGame: () => this.goTab('game'),
       pipHero: s.tab === 'game' ? (curLv >= 0 ? guideOf(curLv) : GUIDES.pip).el('happy', 68, 'lb-bob 2.2s ease-in-out infinite') : null,
@@ -6523,7 +6588,7 @@ class Component extends DCLogic {
       createFamily: () => this.createFamily(), joinFamily: () => this.joinFamily(), famCheck: () => this.famCheck(), leaveFamily: () => this.leaveFamily(),
       famBusyOp: s.famBusy ? 0.6 : 1,
       createLabel: s.famBusy ? 'Working…' : '🏡 Create family', joinLabel: s.famBusy ? 'Working…' : '🙋 Ask to join',
-      famPendingText: famIn && !famAct ? `${fam.family.name}: a parent needs to approve ${fam.me.nickname}. Ask them to open Lunch Buddy’s Family tab.` : '',
+      famPendingText: famIn && !famAct ? `${fam.family.name}: a parent needs to approve ${fam.me.nickname}. Ask them to open Hearthbeat’s Family tab.` : '',
       famName: famAct ? fam.family.name : '', famCode: famAct ? fam.family.code || '' : '',
       famMeLine: famAct ? `You’re ${fam.me.nickname} · ${fam.me.role === 'parent' ? 'Parent' : 'Kid'}` : '',
       shareInvite: () => this.shareInvite(),
@@ -6546,12 +6611,15 @@ class Component extends DCLogic {
       hasMoveSelf: !!(s.moveCode && s.moveCode.self), hasMoveOther: !!(s.moveCode && !s.moveCode.self),
       moveCodeText: s.moveCode ? s.moveCode.code : '',
       moveCodeFor: s.moveCode && !s.moveCode.self ? `New-phone code for ${s.moveCode.nickname}` : 'Your move code',
-      moveCodeHow: s.moveCode ? `${s.moveCode.self ? 'On your other phone' : `On ${s.moveCode.nickname}’s new phone`}, open Lunch Buddy’s Family tab and enter it under “Moving phones?”. It works once, until ${new Date(s.moveCode.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. ${s.moveCode.vault ? 'This phone keeps what’s on it and starts a new backup.' : 'The old phone then leaves the family but keeps what’s on it.'}` : '',
+      moveCodeHow: s.moveCode ? `${s.moveCode.self ? 'On your other phone' : `On ${s.moveCode.nickname}’s new phone`}, open Hearthbeat’s Family tab and enter it under “Moving phones?”. It works once, until ${new Date(s.moveCode.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. ${s.moveCode.vault ? 'This phone keeps what’s on it and starts a new backup.' : 'The old phone then leaves the family but keeps what’s on it.'}` : '',
       moveDone: () => this.setState({ moveCode: null }),
       onMoveCode: e => this.setFamForm({ moveCode: fmtMove(e.target.value) }),
       redeemMove: () => this.redeemMove(), redeemLabel: s.famBusy ? 'Working…' : '📲 Bring my stuff back',
       leaveLabel: famParent && !famMembersAll.some(m => m.id !== fam.me.id && m.role === 'parent' && m.status === 'active') ? 'Delete family' : 'Leave family',
       toast: s.toast, hasToast: !!s.toast,
+      hbShow: !!s.hbOld, hbBusy: !!(s.hbMove && s.hbMove.busy), hbErr: !!(s.hbMove && s.hbMove.err), hbSteps: !!(s.hbMove && s.hbMove.url),
+      hbHasCode: !!(s.hbMove && s.hbMove.code), hbCode: (s.hbMove && s.hbMove.code) || '', hbHost: hbDest().replace(/^https?:\/\//, ''), hbUrl: hbDest() + '/',
+      hbRetry: () => this.hbForward(''),
       hasCelebrate: !!s.celebrate, celebrate: { ...c, rarityBg: RARITY[c.rarity] }, closeCelebrate: () => this.nextCelebrate(), celebrateBtn: s.queue.length ? 'Next ›' : 'Nice 🪶',
       confetti: confettiEls ? React.createElement('div', { style: { position: 'absolute', inset: 0, pointerEvents: 'none' } }, confettiEls) : null,
       medal: s.celebrate ? React.createElement('div', { key: c.id, style: { margin: '18px auto 8px', width: 150, height: 150, borderRadius: '50%', background: c.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 78, boxShadow: `0 0 0 8px #fff, 0 0 0 12px ${c.color}, 0 22px 34px -12px rgba(59,42,32,.55)`, animation: 'lb-pop .7s cubic-bezier(.3,1.6,.5,1) both' } },

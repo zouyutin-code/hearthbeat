@@ -1,11 +1,11 @@
-// Lunch Buddy service worker: shows family push alerts and opens the app when one is tapped.
+// Hearthbeat service worker: shows family push alerts and opens the app when one is tapped.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Lunch Buddy', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Hearthbeat', {
     body: d.body || 'New family update',
     tag: d.tag || undefined,
     renotify: !!d.tag,

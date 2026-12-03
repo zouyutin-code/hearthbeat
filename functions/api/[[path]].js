@@ -1,4 +1,4 @@
-// Lunch Buddy API (Cloudflare Pages Function, D1 binding `DB`).
+// Hearthbeat API (formerly Lunch Buddy) (Cloudflare Pages Function, D1 binding `DB`).
 // Family members hold a random member token (sent as `Authorization: Bearer ...`).
 // Phones that aren't in a family hold a random personal backup ("vault") token instead.
 // Only SHA-256 hashes of tokens are stored. No emails or passwords: just nicknames.
@@ -382,7 +382,7 @@ const ROUTES = {
       addEvent(env, me, 'join_request', {})
     ]);
     await notifyParents(env, me, {
-      title: `Lunch Buddy · ${fam.name}`,
+      title: `Hearthbeat · ${fam.name}`,
       body: `${nickname} wants to join as a ${role}. Tap to approve.`,
       tag: 'join-' + mid, url: '/?tab=family'
     }, waitUntil);
@@ -1263,7 +1263,7 @@ const ROUTES = {
     const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE member_id = ?').bind(me.id).all();
     if (!results.length) throw new HttpError(400, 'no_sub', 'Phone alerts are not turned on for this device.');
     const statuses = await Promise.all(results.map((s) => deliver(env, s, {
-      title: 'Lunch Buddy', body: `Phone alerts work! You'll hear about ${me.family_name} lunch plans here.`, tag: 'test', url: '/?tab=family'
+      title: 'Hearthbeat', body: `Phone alerts work! You'll hear about ${me.family_name} lunch plans here.`, tag: 'test', url: '/?tab=family'
     })));
     return json({ ok: statuses.some((s) => s >= 200 && s < 300), statuses });
   }
