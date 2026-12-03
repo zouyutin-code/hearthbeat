@@ -55,6 +55,12 @@ function ensureBackupTables(env) {
       env.DB.prepare('CREATE INDEX IF NOT EXISTS rate_ts ON rate(ts)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS plans (member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, family_id TEXT NOT NULL, day TEXT NOT NULL, blocks TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (member_id, day))'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS plans_family_day ON plans(family_id, day)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS item_notes (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, kid_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, day TEXT NOT NULL, k TEXT NOT NULL, author_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, text TEXT NOT NULL, created_at INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS item_notes_kid_day ON item_notes(kid_id, day)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS item_reacts (kid_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, family_id TEXT NOT NULL, day TEXT NOT NULL, k TEXT NOT NULL, author_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, e TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (kid_id, day, k, author_id))'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS item_photos (kid_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, family_id TEXT NOT NULL, day TEXT NOT NULL, k TEXT NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (kid_id, day, k))'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS screen_asks (kid_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, family_id TEXT NOT NULL, day TEXT NOT NULL, a TEXT NOT NULL, st INTEGER NOT NULL, len INTEGER NOT NULL, status TEXT NOT NULL DEFAULT \'wait\', by_id TEXT, created_at INTEGER NOT NULL, answered_at INTEGER, PRIMARY KEY (kid_id, day))'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS plan_ok (member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, family_id TEXT NOT NULL, day TEXT NOT NULL, sig TEXT NOT NULL, kid_at INTEGER NOT NULL DEFAULT 0, parent_id TEXT, parent_at INTEGER NOT NULL DEFAULT 0, what TEXT, ask TEXT, ask_by TEXT, ask_at INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (member_id, day))'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, kid_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, parent_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, day TEXT NOT NULL, text TEXT NOT NULL, reply TEXT, reply_at INTEGER, kid_seen INTEGER NOT NULL DEFAULT 0, parent_seen INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, UNIQUE (kid_id, parent_id, day))'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS notes_kid_day ON notes(kid_id, day)'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS notes_parent ON notes(parent_id, parent_seen)')
@@ -81,12 +87,16 @@ function ensureRhythmTables(env) {
       env.DB.prepare('CREATE TABLE IF NOT EXISTS board (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, text TEXT NOT NULL, created_at INTEGER NOT NULL)'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS board_family ON board(family_id, created_at)'),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS calendar (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, day TEXT NOT NULL, title TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'other', important INTEGER NOT NULL DEFAULT 0, tm TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
-      env.DB.prepare('CREATE INDEX IF NOT EXISTS calendar_family_day ON calendar(family_id, day)')
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS calendar_family_day ON calendar(family_id, day)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS family_settings (family_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at INTEGER NOT NULL)')
     ]).catch((e) => { rhythmReady = null; throw e; });
   }
   return rhythmReady;
 }
 const CREDIT_ITEMS = ['breakfast', 'dinner', 'sleep', 'plan', ''];
+// The family's credit rules for the afternoon plan: credits per finished passion activity, and screen time's cost per so many minutes.
+const RATE_MINS = [10, 15, 20, 30, 60];
+const ratesArg = (b) => ({ earn: intIn(b.earn, 0, 100, 10), cost: intIn(b.cost, 0, 100, 10), min: RATE_MINS.includes(Number(b.min)) ? Number(b.min) : 20 });
 const TASK_KINDS = ['plan', 'family', 'activity'];
 const TM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const intIn = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : d; };
@@ -149,20 +159,82 @@ async function limit(env, key, max, windowSec) {
   ]);
 }
 // A day's after-school plan: half-hour blocks {s: start slot 0-13, n: length, a: activity id, t: own name for "other", d: done}.
+// Screen time is planned in 20-minute steps: such a block keeps the half hours it touches in s and n, and its exact time
+// in o (minutes into slot s it starts: 10 or 20) and m (its length in minutes).
+const blockStart = (b) => b.s * 30 + (b.m ? b.o || 0 : 0);
+// Each block has a key k (its notes, cheers and photo hang on it). The phone makes one for a new activity; a block
+// without one gets s<start><activity>, and a repeated key in a day gets a number. The app works this out the same way.
+const KEY_RE = /^[a-z0-9]{2,16}$/;
+function pickKey(k0, st, a, keys) {
+  const base = `s${st}${a}`.slice(0, 16);
+  let k = typeof k0 === 'string' && KEY_RE.test(k0) && !keys.has(k0) ? k0 : base;
+  for (let i = 2; keys.has(k); i++) k = base.slice(0, 13) + i;
+  keys.add(k);
+  return k;
+}
+function withKeys(blocks) {
+  const keys = new Set();
+  return (Array.isArray(blocks) ? blocks : []).filter((b) => b && typeof b === 'object').map((b) => ({ ...b, k: pickKey(b.k, blockStart(b), String(b.a || ''), keys) }));
+}
 function cleanBlocks(v) {
-  if (!Array.isArray(v) || v.length > 14) throw new HttpError(400, 'bad_plan', 'Bad plan');
-  const used = Array(14).fill(false), out = [];
+  if (!Array.isArray(v) || v.length > 42) throw new HttpError(400, 'bad_plan', 'Bad plan');
+  const used = Array(42).fill(false), out = [], keys = new Set();
   for (const b of v) {
-    const s = Math.floor(Number(b && b.s)), n = Math.floor(Number(b && b.n)), a = String((b && b.a) || '');
+    let s = Math.floor(Number(b && b.s)), n = Math.floor(Number(b && b.n));
+    const a = String((b && b.a) || '');
     if (!(s >= 0 && n >= 1 && s + n <= 14) || !ACT_RE.test(a)) throw new HttpError(400, 'bad_plan', 'Bad plan');
-    for (let j = s; j < s + n; j++) { if (used[j]) throw new HttpError(400, 'bad_plan', 'Activities overlap'); used[j] = true; }
-    const x = { s, n, a, d: b.d ? 1 : 0 };
+    const m = Math.floor(Number(b.m)), o = Math.floor(Number(b.o)) || 0;
+    let st = s * 30, len = n * 30;
+    if (b.m != null && m >= 10 && m % 10 === 0 && [0, 10, 20].includes(o) && s * 30 + o + m <= 420) { st = s * 30 + o; len = m; s = Math.floor(st / 30); n = Math.ceil((st + len) / 30) - s; }
+    for (let j = st / 10; j < (st + len) / 10; j++) { if (used[j]) throw new HttpError(400, 'bad_plan', 'Activities overlap'); used[j] = true; }
+    const exact = st % 30 || len % 30;   // not a whole number of half hours
+    const x = { s, n, ...(exact && st % 30 ? { o: st % 30 } : {}), ...(exact ? { m: len } : {}), a, d: b.d ? 1 : 0 };
     if (a === 'other') x.t = clean(b.t, 24, 'Activity name');
     if (a === 'passion' && b.t) x.t = clean(b.t, 24, 'Passion project');   // the kid's own project name
     if (typeof b.w === 'string' && UUID_RE.test(b.w)) x.w = b.w;   // added by a parent
+    if (typeof b.y === 'string' && UUID_RE.test(b.y)) x.y = b.y;   // screen time the kid asked for, and this parent said yes to
+    x.k = pickKey(b.k, st, a, keys);
     out.push(x);
   }
-  return out.sort((p, q) => p.s - q.s);
+  return out.sort((p, q) => blockStart(p) - blockStart(q));
+}
+// The plan handshake: a kid sends a day's plan to their parents, a parent says yes or suggests a change, and once
+// both have said yes the plan is set. sig is the plan they agree on (times and activities, not the check-offs),
+// so checking things off keeps the agreement and any other change opens it again.
+const planSig = (blocks) => blocks.map((b) => [blockStart(b), b.m || b.n * 30, b.a, b.t || ''].join(':')).sort().join('|');
+const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dayName = (day) => WEEKDAY[new Date(day + 'T12:00:00Z').getUTCDay()];
+const softText = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+const dealOut = (r) => r ? { day: r.day, sig: r.sig, kidAt: r.kid_at || 0, parentId: r.parent_id || '', parentAt: r.parent_at || 0, what: r.what || '', ask: r.ask || '', askBy: r.ask_by || '', askAt: r.ask_at || 0 } : null;
+const dealRow = (env, kidId, day) => env.DB.prepare('SELECT * FROM plan_ok WHERE member_id = ? AND day = ?').bind(kidId, day).first();
+function dealPut(env, kidId, familyId, day, d) {
+  return env.DB.prepare('INSERT INTO plan_ok (member_id, family_id, day, sig, kid_at, parent_id, parent_at, what, ask, ask_by, ask_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (member_id, day) DO UPDATE SET sig = excluded.sig, kid_at = excluded.kid_at, parent_id = excluded.parent_id, parent_at = excluded.parent_at, what = excluded.what, ask = excluded.ask, ask_by = excluded.ask_by, ask_at = excluded.ask_at, updated_at = excluded.updated_at')
+    .bind(kidId, familyId, day, d.sig, d.kid_at || 0, d.parent_id || null, d.parent_at || 0, d.what || null, d.ask || null, d.ask_by || null, d.ask_at || null, now());
+}
+// Screen time requests: once a kid has sent their plan, extra screen time is asked for (one request per kid per day)
+// and a parent says yes, which puts it on the plan, or not today. st and len are minutes after 3:00 PM.
+const SCREEN_NAME = { gaming: 'Gaming', tv: 'Streaming' };
+const durText = (m) => { const h = Math.floor(m / 60), r = m % 60; return !h ? `${r} min` : r ? `${h} hr ${r} min` : `${h} hr`; };
+const clockOf = (m) => { const t = 900 + m; return `${Math.floor(t / 60) - 12}:${String(t % 60).padStart(2, '0')}`; };
+const askOut = (r) => r ? { day: r.day, a: r.a, st: r.st, len: r.len, status: r.status, by: r.by_id || '', at: r.created_at || 0, answeredAt: r.answered_at || 0 } : null;
+function slotFree(blocks, st, len) {
+  return blocks.every((b) => { const b0 = blockStart(b), b1 = b0 + (b.m || b.n * 30); return b1 <= st || b0 >= st + len; });
+}
+async function planBlocks(env, kidId, day) {
+  const row = await env.DB.prepare('SELECT blocks FROM plans WHERE member_id = ? AND day = ?').bind(kidId, day).first();
+  try { return row ? withKeys(JSON.parse(row.blocks)) : []; } catch (e) { return []; }
+}
+const ACT_NAME = { passion: 'Passion project', study: 'Homework', reading: 'Reading', music: 'Music', drawing: 'Drawing', chores: 'Chores', tennis: 'Tennis', swimming: 'Swimming', football: 'Football', soccer: 'Soccer', basketball: 'Basketball', baseball: 'Baseball', running: 'Running', biking: 'Biking', outdoor: 'Play outside', friends: 'Friends', snack: 'Snack', dinner: 'Family dinner', shower: 'Shower', rest: 'Rest', bedtime: 'Bedtime', other: 'Something else', gaming: 'Gaming', tv: 'Streaming' };
+const itemName = (b) => ((b.a === 'other' || b.a === 'passion') && b.t) || ACT_NAME[b.a] || 'an activity';
+const CHEERS = ['❤️', '👏', '🔥', '💪'];
+const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+// The kid and the plan item a thread request is about (kids: their own; parents: a kid in the family).
+async function itemFor(env, me, body) {
+  if (me.role !== 'kid' && me.role !== 'parent') throw new HttpError(403, 'not_allowed', 'Only kids and parents talk about plans.');
+  const kid = await kidFor(env, me, me.role === 'kid' ? body.member || me.id : body.member), day = dayArg(body.day), k = String(body.k || '');
+  const item = KEY_RE.test(k) && (await planBlocks(env, kid.id, day)).find((b) => b.k === k);
+  if (!item) throw new HttpError(404, 'no_item', 'That activity isn’t on the plan anymore.');
+  return { kid, day, k, item, url: '/?tab=plan' };
 }
 function dayArg(v) {
   const day = String(v || '');
@@ -580,28 +652,142 @@ const ROUTES = {
   },
 
   // ── Flight Plan: kids' after-school plans, and parents' notes of encouragement ──
-  'PUT plans': async ({ env, request, body }) => {
+  'PUT plans': async ({ env, request, body, waitUntil }) => {
     const me = await auth(env, request);
     if (me.role !== 'kid' && me.role !== 'parent') throw new HttpError(403, 'not_allowed', 'Only kids and parents plan afternoons.');
     await ensureBackupTables(env);
     const kid = me.role === 'kid' ? me : await kidFor(env, me, body.member);
     await limit(env, 'plan:' + me.id, 200, 600);
     const day = dayArg(body.day), blocks = cleanBlocks(body.blocks), byParent = kid.id !== me.id;
-    if (byParent) {
-      // Only the kid checks things off: keep the kid's own Done marks.
-      const old = await env.DB.prepare('SELECT blocks FROM plans WHERE member_id = ? AND day = ?').bind(kid.id, day).first();
-      let ob = []; try { ob = old ? JSON.parse(old.blocks) : []; } catch (e) {}
-      blocks.forEach((b) => { const o = ob.find((x) => x.s === b.s && x.a === b.a); b.d = o && o.d ? 1 : 0; });
-    }
-    await env.DB.batch([
+    const ob = await planBlocks(env, kid.id, day);
+    // Only the kid checks things off: a parent's change keeps the kid's own Done marks.
+    const was0 = (b) => ob.find((x) => x.k === b.k && x.a === b.a) || ob.find((x) => blockStart(x) === blockStart(b) && x.a === b.a);
+    if (byParent) blocks.forEach((b) => { const o = was0(b); b.d = o && o.d ? 1 : 0; });
+    // Only a parent's answer to a request marks screen time as said yes to: a kid keeps the mark only where it already was.
+    else blocks.forEach((b) => { if (b.y && !ob.some((x) => x && x.y === b.y && blockStart(x) === blockStart(b) && x.a === b.a)) delete b.y; });
+    // The handshake. A parent's change counts as their yes and asks the kid to look; the kid's "send" is the kid's yes;
+    // any other change by the kid opens the plan again. With nothing planned there's nothing to agree on.
+    const sig = planSig(blocks), was = await dealRow(env, kid.id, day), t = now();
+    let deal = was, tell = null;
+    if (!blocks.length) deal = was && was.ask && !byParent ? { ...was, sig, kid_at: 0, parent_id: null, parent_at: 0, what: null } : null;
+    else if (byParent) {
+      if (sig !== planSig(ob)) {
+        const what = softText(body.what, 80);
+        deal = { sig, kid_at: 0, parent_id: me.id, parent_at: t, what, ask: null, ask_by: null, ask_at: null };
+        tell = () => notifyMember(env, kid.id, { title: `👪 ${me.nickname} ${what || 'changed your plan'}`, body: `${dayName(day)}: take a look, then tap 🤝 Sounds good.`, tag: 'plan-' + day, url: '/?tab=plan' }, waitUntil);
+      }
+    } else if (body.send) {
+      const keep = !!(was && was.sig === sig && was.parent_at);   // a parent already said yes to this very plan
+      deal = { ...(was || {}), sig, kid_at: t, ...(keep ? {} : { parent_id: null, parent_at: 0, what: null }) };
+      tell = () => notifyParents(env, me, keep
+        ? { title: `🤝 ${me.nickname}’s ${dayName(day)} plan is set`, body: `${me.nickname} said yes too.`, tag: `plan-${me.id}-${day}`, url: '/?tab=plan' }
+        : { title: `📨 ${me.nickname} planned ${dayName(day)}`, body: `${blocks.length} ${blocks.length === 1 ? 'activity' : 'activities'}. Say yes or suggest a change.`, tag: `plan-${me.id}-${day}`, url: '/?tab=plan' }, waitUntil);
+    } else if (was && was.sig !== sig) deal = { ...was, sig, kid_at: 0, parent_id: null, parent_at: 0, what: null };
+    const stmts = [
       // A parent's change keeps the row, even an empty one, so the kid's phone picks it up.
       blocks.length || byParent
         ? env.DB.prepare('INSERT INTO plans (member_id, family_id, day, blocks, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (member_id, day) DO UPDATE SET blocks = excluded.blocks, updated_at = excluded.updated_at')
-          .bind(kid.id, me.family_id, day, JSON.stringify(blocks), now())
+          .bind(kid.id, me.family_id, day, JSON.stringify(blocks), t)
         : env.DB.prepare('DELETE FROM plans WHERE member_id = ? AND day = ?').bind(me.id, day),
-      env.DB.prepare('DELETE FROM plans WHERE member_id = ? AND day < ?').bind(kid.id, oldDay())
+      env.DB.prepare('DELETE FROM plans WHERE member_id = ? AND day < ?').bind(kid.id, oldDay()),
+      env.DB.prepare('DELETE FROM plan_ok WHERE member_id = ? AND day < ?').bind(kid.id, oldDay())
+    ];
+    if (deal !== was) stmts.push(deal ? dealPut(env, kid.id, me.family_id, day, deal) : env.DB.prepare('DELETE FROM plan_ok WHERE member_id = ? AND day = ?').bind(kid.id, day));
+    await env.DB.batch(stmts);
+    if (tell) await tell();
+    // A kid checking things off (around today, not screen time) tells the parents, so they can cheer.
+    if (!byParent && ob.length && Math.abs(new Date(day + 'T12:00:00Z') - t) < 2 * 86400000) {
+      const fin = blocks.filter((b) => b.d && !SCREEN_NAME[b.a]).filter((b) => { const o = was0(b); return o && !o.d; }).map(itemName);
+      if (fin.length) await notifyParents(env, me, { title: `✅ ${me.nickname} finished ${listText(fin)}`, body: 'Tap to cheer them on: ❤️ 👏 🔥 💪', tag: `done-${me.id}-${day}`, url: '/?tab=plan' }, waitUntil);
+    }
+    return json({ ok: true, blocks, deal: dealOut(deal && { ...deal, day }) });
+  },
+
+  // A parent says yes to the kid's plan they're looking at (sig: the plan on their screen).
+  'POST plans/ok': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request, { parent: true });
+    await ensureBackupTables(env);
+    await limit(env, 'planok:' + me.id, 120, 600);
+    const kid = await kidFor(env, me, body.member), day = dayArg(body.day), bl = await planBlocks(env, kid.id, day);
+    if (!bl.length) throw new HttpError(400, 'empty_plan', `${kid.nickname} hasn’t planned this day yet.`);
+    const sig = planSig(bl);
+    if (String(body.sig ?? '') !== sig) throw new HttpError(409, 'plan_changed', `${kid.nickname} just changed this plan. Have a look first.`);
+    const was = await dealRow(env, kid.id, day);
+    const deal = { sig, kid_at: was && was.sig === sig ? was.kid_at : 0, parent_id: me.id, parent_at: now(), what: null, ask: null, ask_by: null, ask_at: null };
+    await dealPut(env, kid.id, me.family_id, day, deal).run();
+    await notifyMember(env, kid.id, deal.kid_at
+      ? { title: `🤝 Your ${dayName(day)} plan is set!`, body: `${me.nickname} said yes. Have a great afternoon!`, tag: 'plan-' + day, url: '/?tab=plan' }
+      : { title: `✅ ${me.nickname} said yes to your ${dayName(day)} plan`, body: 'When you’re done planning, tap 🤝 Set the plan.', tag: 'plan-' + day, url: '/?tab=plan' }, waitUntil);
+    return json({ ok: true, deal: dealOut({ ...deal, day }) });
+  },
+
+  // A kid asks for extra screen time on a day whose plan they've sent (or takes the request back with cancel).
+  'POST plans/screen': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request);
+    if (me.role !== 'kid') throw new HttpError(403, 'kids_only', 'Only kids ask for screen time.');
+    await ensureBackupTables(env);
+    const day = dayArg(body.day);
+    if (body.cancel) {
+      await env.DB.prepare("DELETE FROM screen_asks WHERE kid_id = ? AND day = ? AND status = 'wait'").bind(me.id, day).run();
+      return json({ ok: true, ask: null });
+    }
+    await limit(env, 'screen:' + me.id, 30, 600);
+    const a = String(body.a || ''), st = Math.floor(Number(body.st)), len = Math.floor(Number(body.len));
+    if (!SCREEN_NAME[a] || !(st >= 0 && st % 10 === 0 && len >= 20 && len <= 120 && len % 20 === 0 && st + len <= 420)) throw new HttpError(400, 'bad_ask', 'Bad request');
+    const bl = await planBlocks(env, me.id, day), deal = await dealRow(env, me.id, day);
+    if (!bl.length || !deal || !deal.kid_at || deal.sig !== planSig(bl)) throw new HttpError(400, 'not_sent', 'Send your plan to your parents first.');
+    if (!slotFree(bl, st, len)) throw new HttpError(409, 'slot_taken', 'That time is taken. Pick another start.');
+    const t = now(), row = { day, a, st, len, status: 'wait', by_id: null, created_at: t, answered_at: null };
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO screen_asks (kid_id, family_id, day, a, st, len, status, by_id, created_at, answered_at) VALUES (?, ?, ?, ?, ?, ?, 'wait', NULL, ?, NULL) ON CONFLICT (kid_id, day) DO UPDATE SET a = excluded.a, st = excluded.st, len = excluded.len, status = 'wait', by_id = NULL, created_at = excluded.created_at, answered_at = NULL")
+        .bind(me.id, me.family_id, day, a, st, len, t),
+      env.DB.prepare('DELETE FROM screen_asks WHERE kid_id = ? AND day < ?').bind(me.id, oldDay())
     ]);
-    return json({ ok: true, blocks });
+    await notifyParents(env, me, { title: `🙋 ${me.nickname} asks for ${durText(len)} more of ${SCREEN_NAME[a]}`, body: `${dayName(day)}, ${clockOf(st)}–${clockOf(st + len)} PM. Say yes or not today.`, tag: `screen-${me.id}-${day}`, url: '/?tab=plan' }, waitUntil);
+    return json({ ok: true, ask: askOut(row) });
+  },
+
+  // A parent answers a screen time request: yes puts it on the kid's plan (the plan they agreed on stays agreed), or not today.
+  'POST plans/answer': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request, { parent: true });
+    await ensureBackupTables(env);
+    await limit(env, 'planok:' + me.id, 120, 600);
+    const kid = await kidFor(env, me, body.member), day = dayArg(body.day), yes = !!body.yes;
+    const ask = await env.DB.prepare('SELECT * FROM screen_asks WHERE kid_id = ? AND day = ?').bind(kid.id, day).first();
+    if (!ask || ask.status !== 'wait') throw new HttpError(409, 'answered', ask ? 'That request was already answered.' : `${kid.nickname} took that request back.`);
+    const t = now(), was = await dealRow(env, kid.id, day);
+    const stmts = [env.DB.prepare('UPDATE screen_asks SET status = ?, by_id = ?, answered_at = ? WHERE kid_id = ? AND day = ?').bind(yes ? 'yes' : 'no', me.id, t, kid.id, day)];
+    let blocks = null, deal = was;
+    if (yes) {
+      const bl = await planBlocks(env, kid.id, day);
+      if (!slotFree(bl, ask.st, ask.len)) throw new HttpError(409, 'slot_taken', `${kid.nickname}’s plan changed, and that time is taken now.`);
+      const s0 = Math.floor(ask.st / 30);
+      blocks = cleanBlocks([...bl, { s: s0, n: Math.ceil((ask.st + ask.len) / 30) - s0, o: ask.st % 30, m: ask.len, a: ask.a, d: 0, y: me.id }]);
+      if (was && was.sig === planSig(bl)) deal = { ...was, sig: planSig(blocks) };
+      stmts.push(env.DB.prepare('INSERT INTO plans (member_id, family_id, day, blocks, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (member_id, day) DO UPDATE SET blocks = excluded.blocks, updated_at = excluded.updated_at')
+        .bind(kid.id, me.family_id, day, JSON.stringify(blocks), t));
+      if (deal !== was) stmts.push(dealPut(env, kid.id, me.family_id, day, deal));
+    }
+    await env.DB.batch(stmts);
+    const what = `${durText(ask.len)} more of ${SCREEN_NAME[ask.a] || 'screen time'}`;
+    await notifyMember(env, kid.id, yes
+      ? { title: `✅ ${me.nickname} said yes: ${what}`, body: `${dayName(day)}, ${clockOf(ask.st)}–${clockOf(ask.st + ask.len)} PM. It’s on your plan.`, tag: 'screen-' + day, url: '/?tab=plan' }
+      : { title: `${me.nickname} said not today`, body: `No ${what} on ${dayName(day)} this time.`, tag: 'screen-' + day, url: '/?tab=plan' }, waitUntil);
+    return json({ ok: true, ask: askOut({ ...ask, status: yes ? 'yes' : 'no', by_id: me.id, answered_at: t }), blocks, deal: dealOut(deal && { ...deal, day }) });
+  },
+
+  // A parent suggests a change to a kid's plan for a day: the kid changes it (or not) and sends it back.
+  'POST plans/ask': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request, { parent: true });
+    await ensureBackupTables(env);
+    await limit(env, 'planok:' + me.id, 120, 600);
+    const kid = await kidFor(env, me, body.member), day = dayArg(body.day), text = clean(body.text, 100, 'Your idea');
+    const sig = planSig(await planBlocks(env, kid.id, day)), was = await dealRow(env, kid.id, day);
+    if (was && was.ask === text && was.ask_by === me.id && was.sig === sig && !was.parent_at && !was.kid_at) return json({ ok: true, deal: dealOut(was) });
+    const deal = { sig, kid_at: 0, parent_id: null, parent_at: 0, what: null, ask: text, ask_by: me.id, ask_at: now() };
+    await dealPut(env, kid.id, me.family_id, day, deal).run();
+    await notifyMember(env, kid.id, { title: `💬 ${me.nickname} has an idea for your ${dayName(day)}`, body: text, tag: 'plan-' + day, url: '/?tab=plan' }, waitUntil);
+    return json({ ok: true, deal: dealOut({ ...deal, day }) });
   },
 
   'GET plans': async ({ env, request, url }) => {
@@ -609,9 +795,14 @@ const ROUTES = {
     await ensureBackupTables(env);
     const kid = await kidFor(env, me, url.searchParams.get('member') || me.id);
     const { start, end } = rangeArgs(url);
-    const [{ results }, bk] = await Promise.all([
+    const [{ results }, bk, dl, sa, nt, rc, ph] = await Promise.all([
       env.DB.prepare('SELECT day, blocks FROM plans WHERE member_id = ? AND day >= ? AND day <= ? ORDER BY day').bind(kid.id, start, end).all(),
-      env.DB.prepare('SELECT data FROM backups WHERE member_id = ?').bind(kid.id).first()
+      env.DB.prepare('SELECT data FROM backups WHERE member_id = ?').bind(kid.id).first(),
+      env.DB.prepare('SELECT * FROM plan_ok WHERE member_id = ? AND day >= ? AND day <= ?').bind(kid.id, start, end).all(),
+      env.DB.prepare('SELECT * FROM screen_asks WHERE kid_id = ? AND day >= ? AND day <= ?').bind(kid.id, start, end).all(),
+      env.DB.prepare('SELECT * FROM item_notes WHERE kid_id = ? AND day >= ? AND day <= ? ORDER BY created_at').bind(kid.id, start, end).all(),
+      env.DB.prepare('SELECT * FROM item_reacts WHERE kid_id = ? AND day >= ? AND day <= ? ORDER BY created_at').bind(kid.id, start, end).all(),
+      env.DB.prepare('SELECT day, k, created_at FROM item_photos WHERE kid_id = ? AND day >= ? AND day <= ?').bind(kid.id, start, end).all()
     ]);
     // The kid's passion project name lives in their saved data (backed up a few seconds after each change).
     // Newer apps keep up to 4 projects in passions; passion (the first) is still sent for older apps.
@@ -623,7 +814,87 @@ const ROUTES = {
       if (d) passion = cleanP(d.passion) || passions[0] || '';
       if (!passions.length && passion) passions = [passion];
     } catch (e) {}
-    return json({ plans: results.map((r) => ({ day: r.day, blocks: JSON.parse(r.blocks) })), passion, passions });
+    return json({
+      plans: results.map((r) => ({ day: r.day, blocks: withKeys(JSON.parse(r.blocks)) })), deals: dl.results.map(dealOut), asks: sa.results.map(askOut),
+      notes: nt.results.map((n) => ({ id: n.id, day: n.day, k: n.k, by: n.author_id, text: n.text, at: n.created_at })),
+      reacts: rc.results.map((x) => ({ day: x.day, k: x.k, by: x.author_id, e: x.e })),
+      photos: ph.results.map((x) => ({ day: x.day, k: x.k, at: x.created_at })), passion, passions
+    });
+  },
+
+  // ── Item threads: on each plan item, short notes, one cheer per person, and (passion projects) a progress photo ──
+  'POST plans/note': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request);
+    await ensureBackupTables(env);
+    await limit(env, 'inote:' + me.id, 60, 600);
+    const { kid, day, k, item, url } = await itemFor(env, me, body), text = clean(body.text, 80, 'Note');
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM item_notes WHERE kid_id = ? AND day = ? AND k = ?').bind(kid.id, day, k).first();
+    if (n.n >= 30) throw new HttpError(400, 'too_many', 'That activity has lots of notes already.');
+    const id = uid(), t = now();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO item_notes (id, family_id, kid_id, day, k, author_id, text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, me.family_id, kid.id, day, k, me.id, text, t),
+      env.DB.prepare('DELETE FROM item_notes WHERE kid_id = ? AND day < ?').bind(kid.id, oldDay())
+    ]);
+    const tag = `inote-${kid.id}-${day}-${k}`;
+    if (me.role === 'kid') await notifyParents(env, me, { title: `💬 ${me.nickname} on ${itemName(item)}`, body: text, tag, url }, waitUntil);
+    else await notifyMember(env, kid.id, { title: `💬 ${me.nickname} on your ${itemName(item)}`, body: text, tag, url }, waitUntil);
+    return json({ ok: true, note: { id, day, k, by: me.id, text, at: t } });
+  },
+  'POST plans/unnote': async ({ env, request, body }) => {
+    const me = await auth(env, request);
+    await ensureBackupTables(env);
+    await env.DB.prepare('DELETE FROM item_notes WHERE id = ? AND author_id = ?').bind(String(body.id || ''), me.id).run();
+    return json({ ok: true });
+  },
+  // One cheer per person per item: e replaces it, an empty e takes it back. A parent's cheer pings the kid.
+  'POST plans/react': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request);
+    await ensureBackupTables(env);
+    await limit(env, 'ireact:' + me.id, 120, 600);
+    const { kid, day, k, item, url } = await itemFor(env, me, body), e = String(body.e || '');
+    if (e && !CHEERS.includes(e)) throw new HttpError(400, 'bad_cheer', 'Pick one of the cheers.');
+    if (!e) { await env.DB.prepare('DELETE FROM item_reacts WHERE kid_id = ? AND day = ? AND k = ? AND author_id = ?').bind(kid.id, day, k, me.id).run(); return json({ ok: true, e: '' }); }
+    const old = await env.DB.prepare('SELECT e FROM item_reacts WHERE kid_id = ? AND day = ? AND k = ? AND author_id = ?').bind(kid.id, day, k, me.id).first();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO item_reacts (kid_id, family_id, day, k, author_id, e, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (kid_id, day, k, author_id) DO UPDATE SET e = excluded.e, created_at = excluded.created_at')
+        .bind(kid.id, me.family_id, day, k, me.id, e, now()),
+      env.DB.prepare('DELETE FROM item_reacts WHERE kid_id = ? AND day < ?').bind(kid.id, oldDay())
+    ]);
+    if (me.role === 'parent' && (!old || old.e !== e)) await notifyMember(env, kid.id, { title: `${e} ${me.nickname} cheered your ${itemName(item)}`, body: 'Open your plan to see it.', tag: `ireact-${day}-${k}`, url }, waitUntil);
+    return json({ ok: true, e });
+  },
+  // A kid's progress photo on a passion project item (one per item; sending again replaces it). Kept as a small JPEG.
+  'PUT plans/photo': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request);
+    if (me.role !== 'kid') throw new HttpError(403, 'kids_only', 'Kids add the photos of their projects.');
+    await ensureBackupTables(env);
+    await limit(env, 'iphoto:' + me.id, 20, 600);
+    const { kid, day, k, item, url } = await itemFor(env, me, body), data = String(body.data || '');
+    if (item.a !== 'passion') throw new HttpError(400, 'not_passion', 'Photos go on passion projects.');
+    if (data.length > 700000 || !PHOTO_RE.test(data)) throw new HttpError(400, 'bad_photo', 'That photo is too big or not a picture.');
+    const t = now();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO item_photos (kid_id, family_id, day, k, data, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (kid_id, day, k) DO UPDATE SET data = excluded.data, created_at = excluded.created_at')
+        .bind(kid.id, me.family_id, day, k, data, t),
+      env.DB.prepare('DELETE FROM item_photos WHERE kid_id = ? AND day < ?').bind(kid.id, oldDay())
+    ]);
+    await notifyParents(env, me, { title: `📸 ${me.nickname} added a photo of ${itemName(item)}`, body: 'Tap to see it and cheer them on.', tag: `iphoto-${kid.id}-${day}-${k}`, url }, waitUntil);
+    return json({ ok: true, at: t });
+  },
+  'POST plans/unphoto': async ({ env, request, body }) => {
+    const me = await auth(env, request);
+    if (me.role !== 'kid') throw new HttpError(403, 'kids_only', 'Kids add the photos of their projects.');
+    await ensureBackupTables(env);
+    await env.DB.prepare('DELETE FROM item_photos WHERE kid_id = ? AND day = ? AND k = ?').bind(me.id, dayArg(body.day), String(body.k || '')).run();
+    return json({ ok: true });
+  },
+  'GET plans/photo': async ({ env, request, url }) => {
+    const me = await auth(env, request);
+    await ensureBackupTables(env);
+    const kid = await kidFor(env, me, url.searchParams.get('member') || me.id), day = dayArg(url.searchParams.get('day'));
+    const row = await env.DB.prepare('SELECT data, created_at FROM item_photos WHERE kid_id = ? AND day = ? AND k = ?').bind(kid.id, day, String(url.searchParams.get('k') || '')).first();
+    if (!row) throw new HttpError(404, 'no_photo', 'That photo was removed.');
+    return json({ data: row.data, at: row.created_at });
   },
 
   // ── Family calendar: everyone adds events and sees everyone's; you change your own, parents change any ──
@@ -749,7 +1020,8 @@ const ROUTES = {
       q('SELECT * FROM goals WHERE family_id = ? AND week BETWEEN ? AND ?' + whoM + ' ORDER BY created_at', fid, wkFrom, end, ...mine),
       q('SELECT r.*, a.nickname AS author_name FROM reflections r LEFT JOIN members a ON a.id = r.author_id WHERE r.family_id = ? AND r.week BETWEEN ? AND ?' + (kid ? ' AND r.member_id = ?' : '') + ' ORDER BY r.created_at', fid, wkFrom, end, ...mine),
       q('SELECT p.*, m.nickname FROM board p LEFT JOIN members m ON m.id = p.member_id WHERE p.family_id = ? ORDER BY p.created_at DESC LIMIT 30', fid),
-      q('SELECT kid_id, SUM(points) AS pts FROM credits WHERE family_id = ?' + who + ' GROUP BY kid_id', fid, ...mine)
+      q('SELECT kid_id, SUM(points) AS pts FROM credits WHERE family_id = ?' + who + ' GROUP BY kid_id', fid, ...mine),
+      q('SELECT data FROM family_settings WHERE family_id = ?', fid)
     ];
     if (!kid) {
       stmts.push(q("SELECT p.member_id, p.day, p.blocks FROM plans p JOIN members m ON m.id = p.member_id WHERE p.family_id = ? AND m.role = 'kid' AND p.day BETWEEN ? AND ?", fid, start, end));
@@ -766,8 +1038,9 @@ const ROUTES = {
       reflections: r[4].map((x) => ({ id: x.id, memberId: x.member_id, week: x.week, win: x.win, adjust: x.adjust, author: x.author_id, authorName: x.author_name || 'Someone', mine: x.author_id === me.id })),
       board: r[5].map((p) => ({ id: p.id, memberId: p.member_id, nickname: p.nickname || 'Someone', text: p.text, at: p.created_at })),
       totals: Object.fromEntries(r[6].map((x) => [x.kid_id, x.pts || 0])),
-      plans: kid ? [] : r[7].map((p) => ({ memberId: p.member_id, day: p.day, blocks: parse(p.blocks, []) })),
-      addons: kid ? [] : r[8].map((a) => ({ memberId: a.member_id, day: a.day, items: parse(a.items, []) }))
+      rates: r[7][0] ? ratesArg(parse(r[7][0].data, {})) : null,
+      plans: kid ? [] : r[8].map((p) => ({ memberId: p.member_id, day: p.day, blocks: parse(p.blocks, []) })),
+      addons: kid ? [] : r[9].map((a) => ({ memberId: a.member_id, day: a.day, items: parse(a.items, []) }))
     });
   },
 
@@ -873,6 +1146,17 @@ const ROUTES = {
   },
 
   // Credits: points a parent gives a kid for one day (−3 to +3, with a reason). Parents only.
+  // Parents set the family's credit rules; everyone's plan reads them from GET rhythm.
+  'PUT rhythm/rates': async ({ env, request, body }) => {
+    const me = await auth(env, request, { parent: true });
+    await ensureRhythmTables(env);
+    await limit(env, 'rhythm:' + me.id, 150, 600);
+    const rates = ratesArg(body || {});
+    await env.DB.prepare('INSERT INTO family_settings (family_id, data, updated_by, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(family_id) DO UPDATE SET data = excluded.data, updated_by = excluded.updated_by, updated_at = excluded.updated_at')
+      .bind(me.family_id, JSON.stringify(rates), me.id, now()).run();
+    return json({ rates });
+  },
+
   'PUT credits': async ({ env, request, body }) => {
     const me = await auth(env, request, { parent: true });
     await ensureRhythmTables(env);
