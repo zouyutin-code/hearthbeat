@@ -1944,9 +1944,10 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
       </sc-if>
 
       <sc-if value="{{ famNone }}" hint-placeholder-val="{{ true }}">
-        <section style="background:linear-gradient(180deg,#FFFAEA 0%,#FFF0C4 100%);border:1px solid #F2DFA6;border-radius:28px;padding:16px;box-shadow:0 22px 30px -18px rgba(150,100,20,.42),0 6px 14px -4px rgba(150,100,20,.12),inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:10px">
-          <h3 style="font-family:'Baloo 2',sans-serif;font-size:20px;margin:0;font-weight:800">🏡 Start a family</h3>
-          <div style="font-size:13px;font-weight:600;color:#7A4B12">For parents. You get a code to share with your kids, alerts about their lunch plans, a look at their Flight Plan where you can leave notes of encouragement, and new-phone codes for everyone.</div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+        <section style="order:{{ famStartOrder }};background:linear-gradient(180deg,#FFFAEA 0%,#FFF0C4 100%);border:1px solid #F2DFA6;border-radius:28px;padding:16px;box-shadow:0 22px 30px -18px rgba(150,100,20,.42),0 6px 14px -4px rgba(150,100,20,.12),inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:10px">
+          <h3 style="font-family:'Baloo 2',sans-serif;font-size:20px;margin:0;font-weight:800">{{ famStartTitle }}</h3>
+          <div style="font-size:13px;font-weight:600;color:#7A4B12">{{ famStartLead }}For parents. You get a code to share with your kids, alerts about their lunch plans, a look at their Flight Plan where you can leave notes of encouragement, and new-phone codes for everyone.</div>
           <label style="display:flex;flex-direction:column;gap:4px">
             <span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7A4B12">Family name</span>
             <input value="{{ famForm.familyName }}" sc-camel-on-change="{{ onFamFamilyName }}" maxlength="40" placeholder="e.g. The Lees" style="height:48px;border-radius:16px;border:1px solid #E3D2BF;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;min-width:0;box-shadow:inset 0 2px 4px rgba(110,75,40,.12)">
@@ -1958,9 +1959,9 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
           <button sc-camel-on-click="{{ createFamily }}" style="height:52px;border-radius:18px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);box-shadow:0 12px 18px -9px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55);color:#3B2A20;font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;cursor:pointer;opacity:{{ famBusyOp }}">{{ createLabel }}</button>
         </section>
 
-        <section style="background:linear-gradient(180deg,#F0F8FF 0%,#E2F0FB 100%);border:1px solid #D2E5F4;border-radius:28px;padding:16px;box-shadow:0 22px 30px -18px rgba(40,90,140,.42),0 6px 14px -4px rgba(40,90,140,.12),inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:10px">
-          <h3 style="font-family:'Baloo 2',sans-serif;font-size:20px;margin:0;font-weight:800">🔑 Join a family</h3>
-          <div style="font-size:13px;font-weight:600;color:#4A6A85">Got a code from a parent? Enter it here. A parent approves you before you join.</div>
+        <section id="fam-join" style="order:1;scroll-margin-top:12px;background:linear-gradient(180deg,#F0F8FF 0%,#E2F0FB 100%);border:1px solid #D2E5F4;border-radius:28px;padding:16px;box-shadow:0 22px 30px -18px rgba(40,90,140,.42),0 6px 14px -4px rgba(40,90,140,.12),inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:10px">
+          <h3 style="font-family:'Baloo 2',sans-serif;font-size:20px;margin:0;font-weight:800">{{ famJoinTitle }}</h3>
+          <div style="font-size:13px;font-weight:600;color:#4A6A85">{{ famJoinHint }}</div>
           <label style="display:flex;flex-direction:column;gap:4px">
             <span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4A6A85">Family code</span>
             <input value="{{ famForm.code }}" sc-camel-on-change="{{ onFamCode }}" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABC234" style="height:52px;border-radius:16px;border:1px solid #E3D2BF;padding:0 14px;font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:800;letter-spacing:.2em;color:#3B2A20;background:#fff;outline:none;min-width:0;box-shadow:inset 0 2px 4px rgba(110,75,40,.12)">
@@ -1977,6 +1978,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
           </div>
           <button sc-camel-on-click="{{ joinFamily }}" style="height:52px;border-radius:18px;border:none;background:linear-gradient(180deg,#6DB6EE 0%,#3F8FD4 100%);box-shadow:0 12px 18px -9px rgba(40,100,170,.6),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(20,60,110,.25);color:#fff;font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;cursor:pointer;opacity:{{ famBusyOp }}">{{ joinLabel }}</button>
         </section>
+        </div>
 
         <section style="background:linear-gradient(180deg,rgba(255,255,255,.9) 0,rgba(255,255,255,0) 26px),radial-gradient(130% 90% at 25% 0%,#FFFFFF 0%,#FBF8F3 52%,#F1EAE0 100%);border:1px solid #E8DFD3;border-radius:28px;padding:16px;box-shadow:0 22px 30px -18px rgba(80,55,30,.45),0 6px 14px -4px rgba(80,55,30,.14),inset 0 1px 0 #fff,inset 0 -4px 10px rgba(150,120,90,.14);display:flex;flex-direction:column;gap:10px">
           <h3 style="font-family:'Baloo 2',sans-serif;font-size:20px;margin:0;font-weight:800">☁️ Your backup</h3>
@@ -3804,7 +3806,7 @@ class Component extends DCLogic {
       art: null, frArtKidDraft: '', frArtDel: null, artMeals: { breakfast: {}, dinner: {} }, mealDraft: { breakfast: null, dinner: null }, shelfIdx: 0,
       famOk: false, fam: null, famBusy: false, famErr: '', famEvents: [], famLastSeen: 0, famPlans: [], pushState: 'unknown',
       backupAt: ((lsGet(FKEY, {}) || {}).token ? (lsGet(FKEY, {}) || {}).bAt : (lsGet(VKEY, {}) || {}).bAt) || 0, moveCode: null,
-      famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }
+      famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }, famInvited: false
     };
     // Version 2 merged Quests + Aviary into the Nest and added goal badges. Goals already met count as seen,
     // so nobody opens the update to a pile of pop-ups.
@@ -3860,7 +3862,7 @@ class Component extends DCLogic {
   async famInit() {
     let q = null; try { q = new URLSearchParams(location.search); } catch (e) {}
     const join = q && q.get('join'), tab = q && q.get('tab');
-    if (join) this.setState(s => ({ tab: 'family', famForm: { ...s.famForm, code: join.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) } }));
+    if (join) this.setState(s => ({ tab: 'family', famInvited: true, famForm: { ...s.famForm, role: '', code: join.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) } }));
     else if (tab === 'family' || tab === 'plan') this.setState({ tab });
     if (join || tab) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     let ok = false;
@@ -3881,6 +3883,7 @@ class Component extends DCLogic {
     });
     this._famTimer = setInterval(() => { if (document.visibilityState === 'visible') this.famRefresh(); }, 60000);
     await this.famRefresh();
+    if (join && !(this.state.fam && this.state.fam.me)) setTimeout(() => { const el = document.getElementById('fam-join'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
   }
   async famRefresh() {
     if (!this.famToken()) {
@@ -3952,6 +3955,7 @@ class Component extends DCLogic {
   async joinFamily() {
     const f = this.state.famForm;
     if (f.code.trim().length !== 6 || !f.joinName.trim()) { this.setState({ famErr: 'Enter the 6-character family code and your nickname.' }); return; }
+    if (f.role !== 'kid' && f.role !== 'parent') { this.setState({ famErr: 'Tap 🧒 Kid or 🧑 Parent first.' }); return; }
     await this.famDo(async () => {
       const r = await this.api('POST', 'family/join', { code: f.code, nickname: f.joinName, role: f.role });
       lsSet(FKEY, { token: r.token, synced: false }); lsSet(FDIRTY, null);
@@ -6501,6 +6505,11 @@ class Component extends DCLogic {
       famSubtitle: !famIn ? 'Your backup, and lunch plans you can share with family.' : famAct ? 'Lunch add-on plans your family shares.' : 'Almost there!',
       famErr: s.famErr, famHasErr: !!s.famErr,
       famNone: !famIn, famPending: famIn && !famAct, famActive: famAct, famIsParent: famParent,
+      famStartOrder: s.famInvited ? 2 : 0,
+      famStartTitle: s.famInvited ? '🏡 Or start a new family' : '🏡 Start a family',
+      famStartLead: s.famInvited ? 'Only if you’re not joining the family that invited you. ' : '',
+      famJoinTitle: s.famInvited ? '🔑 You’re invited! Join the family' : '🔑 Join a family',
+      famJoinHint: s.famInvited ? 'Your family code is filled in. Type your name, tap Kid or Parent, then tap Ask to join. A parent approves you.' : 'Got a code from a parent? Enter it here. A parent approves you before you join.',
       famForm: s.famForm,
       onFamFamilyName: e => this.setFamForm({ familyName: e.target.value }),
       onFamStartName: e => this.setFamForm({ startName: e.target.value }),
