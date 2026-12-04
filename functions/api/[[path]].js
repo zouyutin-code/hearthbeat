@@ -88,7 +88,10 @@ function ensureRhythmTables(env) {
       env.DB.prepare('CREATE INDEX IF NOT EXISTS board_family ON board(family_id, created_at)'),
       env.DB.prepare("CREATE TABLE IF NOT EXISTS calendar (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, day TEXT NOT NULL, title TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'other', important INTEGER NOT NULL DEFAULT 0, tm TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)"),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS calendar_family_day ON calendar(family_id, day)'),
-      env.DB.prepare('CREATE TABLE IF NOT EXISTS family_settings (family_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at INTEGER NOT NULL)')
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS family_settings (family_id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at INTEGER NOT NULL)'),
+      // Meal chat: the family's conversation about one day's breakfast (or dinner). kind: pick (a kid's choice), idea (a parent's suggestion), msg.
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS meal_chat (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, day TEXT NOT NULL, slot TEXT NOT NULL, author_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE, kind TEXT NOT NULL DEFAULT 'msg', text TEXT NOT NULL, created_at INTEGER NOT NULL)"),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS meal_chat_family_day ON meal_chat(family_id, day)')
     ]).catch((e) => { rhythmReady = null; throw e; });
   }
   return rhythmReady;
@@ -286,6 +289,14 @@ async function notifyParents(env, me, payload, waitUntil) {
   if (!env.VAPID_PRIVATE_JWK) return;
   const { results } = await env.DB.prepare(
     "SELECT s.* FROM push_subs s JOIN members m ON m.id = s.member_id WHERE m.family_id = ? AND m.role = 'parent' AND m.status = 'active' AND m.id <> ?"
+  ).bind(me.family_id, me.id).all();
+  if (results.length) waitUntil(Promise.all(results.map((s) => deliver(env, s, payload))));
+}
+// Push to every active member of the family (kids and parents) except the person who acted.
+async function notifyFamily(env, me, payload, waitUntil) {
+  if (!env.VAPID_PRIVATE_JWK) return;
+  const { results } = await env.DB.prepare(
+    "SELECT s.* FROM push_subs s JOIN members m ON m.id = s.member_id WHERE m.family_id = ? AND m.status = 'active' AND m.id <> ?"
   ).bind(me.family_id, me.id).all();
   if (results.length) waitUntil(Promise.all(results.map((s) => deliver(env, s, payload))));
 }
@@ -1021,7 +1032,8 @@ const ROUTES = {
       q('SELECT r.*, a.nickname AS author_name FROM reflections r LEFT JOIN members a ON a.id = r.author_id WHERE r.family_id = ? AND r.week BETWEEN ? AND ?' + (kid ? ' AND r.member_id = ?' : '') + ' ORDER BY r.created_at', fid, wkFrom, end, ...mine),
       q('SELECT p.*, m.nickname FROM board p LEFT JOIN members m ON m.id = p.member_id WHERE p.family_id = ? ORDER BY p.created_at DESC LIMIT 30', fid),
       q('SELECT kid_id, SUM(points) AS pts FROM credits WHERE family_id = ?' + who + ' GROUP BY kid_id', fid, ...mine),
-      q('SELECT data FROM family_settings WHERE family_id = ?', fid)
+      q('SELECT data FROM family_settings WHERE family_id = ?', fid),
+      q('SELECT c.*, m.nickname, m.role FROM meal_chat c LEFT JOIN members m ON m.id = c.author_id WHERE c.family_id = ? AND c.day BETWEEN ? AND ? ORDER BY c.created_at', fid, start, end)
     ];
     if (!kid) {
       stmts.push(q("SELECT p.member_id, p.day, p.blocks FROM plans p JOIN members m ON m.id = p.member_id WHERE p.family_id = ? AND m.role = 'kid' AND p.day BETWEEN ? AND ?", fid, start, end));
@@ -1039,8 +1051,9 @@ const ROUTES = {
       board: r[5].map((p) => ({ id: p.id, memberId: p.member_id, nickname: p.nickname || 'Someone', text: p.text, at: p.created_at })),
       totals: Object.fromEntries(r[6].map((x) => [x.kid_id, x.pts || 0])),
       rates: r[7][0] ? ratesArg(parse(r[7][0].data, {})) : null,
-      plans: kid ? [] : r[8].map((p) => ({ memberId: p.member_id, day: p.day, blocks: parse(p.blocks, []) })),
-      addons: kid ? [] : r[9].map((a) => ({ memberId: a.member_id, day: a.day, items: parse(a.items, []) }))
+      chat: r[8].map((c) => ({ id: c.id, day: c.day, slot: c.slot, kind: c.kind, text: c.text, by: c.author_id, name: c.nickname || 'Someone', role: c.role || '', at: c.created_at })),
+      plans: kid ? [] : r[9].map((p) => ({ memberId: p.member_id, day: p.day, blocks: parse(p.blocks, []) })),
+      addons: kid ? [] : r[10].map((a) => ({ memberId: a.member_id, day: a.day, items: parse(a.items, []) }))
     });
   },
 
@@ -1142,6 +1155,41 @@ const ROUTES = {
     if (!m) return json({ ok: true });
     if (me.role !== 'parent' && m.created_by !== me.id) throw new HttpError(403, 'not_yours', 'Only the person who added it, or a parent, can remove it.');
     await env.DB.prepare('DELETE FROM meals WHERE id = ?').bind(m.id).run();
+    return json({ ok: true });
+  },
+
+  // Meal chat: anyone in the family writes on a day's breakfast (or dinner). A kid's dish is a pick, a parent's
+  // a suggestion; everything else is a message. Everyone else in the family gets an alert.
+  'POST rhythm/chat': async ({ env, request, body, waitUntil }) => {
+    const me = await auth(env, request);
+    await ensureRhythmTables(env);
+    await limit(env, 'mchat:' + me.id, 60, 600);
+    const day = dayArg(body.day), slot = body.slot === 'dinner' ? 'dinner' : 'breakfast';
+    const kind = body.kind === 'pick' || body.kind === 'idea' ? (me.role === 'kid' ? 'pick' : 'idea') : 'msg';
+    const text = clean(body.text, kind === 'msg' ? 200 : 40, kind === 'msg' ? 'Message' : 'Dish');
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM meal_chat WHERE family_id = ? AND day = ? AND slot = ?').bind(me.family_id, day, slot).first();
+    if (n.n >= 80) throw new HttpError(400, 'too_many', 'This chat is full for the day.');
+    const id = uid(), t = now();
+    const stmts = [
+      env.DB.prepare('INSERT INTO meal_chat (id, family_id, day, slot, author_id, kind, text, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, me.family_id, day, slot, me.id, kind, text, t),
+      env.DB.prepare('DELETE FROM meal_chat WHERE family_id = ? AND day < ?').bind(me.family_id, oldDay())
+    ];
+    if (kind !== 'msg') stmts.push(addEvent(env, me, 'mchat', { k: kind, slot, text }, day));
+    await env.DB.batch(stmts);
+    const meal = slot === 'dinner' ? 'dinner' : 'breakfast', when = `${meal[0].toUpperCase() + meal.slice(1)} on ${dayLabel(day)}`;
+    const title = kind === 'pick' ? `🙋 ${me.nickname} wants ${text}` : kind === 'idea' ? `💡 ${me.nickname} suggests ${text}` : `💬 ${me.nickname} · ${meal} chat`;
+    const msgBody = kind === 'msg' ? text : `${when}. Tap to reply.`;
+    await notifyFamily(env, me, { title, body: msgBody, tag: `mchat-${slot}-${day}`, url: `/?tab=menu&mchat=${day}` }, waitUntil);
+    return json({ ok: true, msg: { id, day, slot, kind, text, by: me.id, name: me.nickname, role: me.role, at: t } });
+  },
+  // The writer can take a message back; parents can remove any.
+  'POST rhythm/chat/delete': async ({ env, request, body }) => {
+    const me = await auth(env, request);
+    await ensureRhythmTables(env);
+    const c = await env.DB.prepare('SELECT * FROM meal_chat WHERE id = ? AND family_id = ?').bind(String(body.id || ''), me.family_id).first();
+    if (!c) return json({ ok: true });
+    if (me.role !== 'parent' && c.author_id !== me.id) throw new HttpError(403, 'not_yours', 'Only the person who wrote it, or a parent, can remove it.');
+    await env.DB.prepare('DELETE FROM meal_chat WHERE id = ?').bind(c.id).run();
     return json({ ok: true });
   },
 

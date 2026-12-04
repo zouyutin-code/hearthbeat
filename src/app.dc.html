@@ -488,6 +488,71 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
         <sc-if value="{{ bf.showIdeas }}" hint-placeholder-val="{{ false }}">
           <button sc-camel-on-click="{{ bf.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">{{ bf.ideasLabel }}</button>
         </sc-if>
+        <sc-if value="{{ bf.chatOn }}" hint-placeholder-val="{{ false }}">
+          <div id="lb-bchat" style="scroll-margin-top:12px;border-radius:22px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px #F0DCA8,0 8px 16px -12px rgba(150,95,15,.45);overflow:hidden">
+            <button sc-camel-on-click="{{ bf.chatToggle }}" aria-expanded="{{ bf.chatOpen }}" aria-label="{{ bf.chatToggleAria }}" style="width:100%;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 14px;border:none;background:none;cursor:pointer;font-family:inherit;color:#3B2A20;text-align:left">
+              <span style="flex:none;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800">💬 Breakfast chat</span>
+              <sc-if value="{{ bf.chatHasCount }}" hint-placeholder-val="{{ false }}"><span style="flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:#F6E7C2;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">{{ bf.chatCount }}</span></sc-if>
+              <sc-if value="{{ bf.chatHasFresh }}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:22px;padding:0 8px;border-radius:999px;background:#E2553F;color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center">{{ bf.chatFresh }}</span></sc-if>
+              <span style="flex:1;min-width:0"></span>
+              <span aria-hidden="true" style="flex:none;font-size:15px;font-weight:900;color:#A4660E">{{ bf.chevron }}</span>
+            </button>
+            <sc-if value="{{ bf.chatShut }}" hint-placeholder-val="{{ false }}">
+              <button sc-camel-on-click="{{ bf.chatToggle }}" tabindex="-1" aria-hidden="true" style="display:block;width:100%;border:none;background:none;cursor:pointer;font-family:inherit;text-align:left;padding:0 14px 12px;margin-top:-6px;font-size:13px;font-weight:700;color:#8A6E5A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ bf.chatPreview }}</button>
+            </sc-if>
+            <sc-if value="{{ bf.chatOpen }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-direction:column;gap:8px;padding:2px 12px 12px">
+                <sc-if value="{{ bf.chatEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:13px;font-weight:700;color:#8A6E5A;line-height:1.35;padding:0 2px">{{ bf.chatEmptyText }}</div>
+                </sc-if>
+                <sc-for list="{{ bf.chatMsgs }}" as="m" hint-placeholder-count="2">
+                  <div style="display:flex;justify-content:{{ m.align }};align-items:center;gap:2px">
+                    <sc-if value="{{ m.canDel }}" hint-placeholder-val="{{ false }}">
+                      <button aria-label="{{ m.delAria }}" sc-camel-on-click="{{ m.del }}" style="order:{{ m.delOrder }};width:36px;height:44px;border:none;background:none;font-size:13px;cursor:pointer;flex:none;padding:0;opacity:.55">🗑️</button>
+                    </sc-if>
+                    <div style="max-width:84%;min-width:0;border-radius:16px;padding:8px 12px;background:{{ m.bg }};box-shadow:0 6px 12px -9px rgba(80,55,30,.5),inset 0 0 0 1px rgba(80,55,30,.07);display:flex;flex-direction:column;gap:4px">
+                      <div style="font-size:11px;font-weight:800;color:#8A6E5A">{{ m.who }}</div>
+                      <sc-if value="{{ m.isMsg }}" hint-placeholder-val="{{ true }}">
+                        <div style="font-size:15px;font-weight:700;color:#3B2A20;line-height:1.3;overflow-wrap:break-word">{{ m.text }}</div>
+                      </sc-if>
+                      <sc-if value="{{ m.isDish }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <span aria-hidden="true" style="font-size:28px;line-height:1;flex:none">{{ m.dishEmoji }}</span>
+                          <span style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;line-height:1.15;overflow-wrap:anywhere">{{ m.text }}</span>
+                        </div>
+                        <div style="font-size:12px;font-weight:800;color:#7A4B12">{{ m.dishTag }}</div>
+                        <sc-if value="{{ m.placed }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;font-weight:900;color:#2E8A5E">✓ On the plate</div></sc-if>
+                        <sc-if value="{{ m.canMake }}" hint-placeholder-val="{{ false }}">
+                          <button sc-camel-on-click="{{ m.make }}" style="align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);box-shadow:0 5px 10px -6px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55);font-family:inherit;font-size:13px;font-weight:900;color:#3B2A20;cursor:pointer">🍳 Make it breakfast</button>
+                        </sc-if>
+                        <sc-if value="{{ m.canYes }}" hint-placeholder-val="{{ false }}">
+                          <button sc-camel-on-click="{{ m.yes }}" style="align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:none;background:#fff;box-shadow:0 5px 10px -6px rgba(80,55,30,.45),inset 0 0 0 1px rgba(80,55,30,.1);font-family:inherit;font-size:13px;font-weight:900;color:#3B2A20;cursor:pointer">👍 Yes please</button>
+                        </sc-if>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ bf.chatCanWrite }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+                    <sc-for list="{{ bf.chatKinds }}" as="ck" hint-placeholder-count="2">
+                      <button sc-camel-on-click="{{ ck.onClick }}" style="flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:none;background:{{ ck.bg }};color:{{ ck.fg }};box-shadow:0 4px 9px -6px rgba(80,55,30,.5),inset 0 0 0 1px rgba(80,55,30,.12);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">{{ ck.label }}</button>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <input value="{{ bf.chatDraft }}" sc-camel-on-change="{{ bf.onChatDraft }}" sc-camel-on-key-down="{{ bf.onChatKey }}" maxlength="{{ bf.chatMax }}" enterkeyhint="send" aria-label="Breakfast chat message" placeholder="{{ bf.chatPh }}" style="flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:16px;border:1px solid #F0DCA8;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(150,95,15,.12)">
+                    <button sc-camel-on-click="{{ bf.chatSend }}" style="flex:none;height:48px;border-radius:16px;border:none;background:linear-gradient(180deg,#FF9A5A 0%,#EE6A2E 100%);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:0 10px 16px -9px rgba(220,100,40,.6),inset 0 1px 0 rgba(255,255,255,.4);font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:800;cursor:pointer;padding:0 16px">Send</button>
+                  </div>
+                  <sc-if value="{{ bf.chatAlertHint }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:12px;font-weight:700;color:#8A6E5A;line-height:1.35">🔔 Turn on alerts in the 👪 Family tab to hear about new messages on this phone.</div>
+                  </sc-if>
+                </sc-if>
+                <sc-if value="{{ bf.chatPast }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:12px;font-weight:700;color:#8A6E5A;text-align:center">This breakfast is over, so the chat is closed.</div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
       </section>
       </sc-if>
       <section id="lb-lunch" style="scroll-margin-top:12px;background:{{ secBg }};border:{{ secBorder }};border-radius:{{ secRadius }};padding:16px;box-shadow:{{ secShadow }}">
@@ -3059,6 +3124,8 @@ const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); retur
 const mondayOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const w = x.getDay(); return add(x, w === 0 ? 1 : w === 6 ? 2 : 1 - w); };
 // ── Family sharing (works where the /api backend exists, i.e. hearthbeat.pages.dev) ──
 const FKEY = 'lunchbuddy-family';
+// Breakfast chat on this phone: whether it's expanded, and the newest message seen per day.
+const BCKEY = 'lunchbuddy-bchat-open', BCSEEN = 'lunchbuddy-bchat-seen';
 const FDIRTY = 'lunchbuddy-family-dirty';
 const VKEY = 'lunchbuddy-backup';   // personal backup for phones not in a family: { token, bAt, bDirty }
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
@@ -3851,7 +3918,7 @@ class Component extends DCLogic {
       frWeeks: {}, frBoard: [], frTotals: {}, frSheet: null, frBusy: false, frBoardOpen: false, frPost: '', frReflOpen: false, nestWs: monOf(now),
       rates: cleanRates(lsGet(RKEY, null)), ratesBusy: false, fpRulesOpen: false, rateDraft: null,
       fpView: lsGet(GVKEY, 'room') === 'list' ? 'list' : 'room', fpPop: null,
-      art: null, frArtKidDraft: '', frArtDel: null, artMeals: { breakfast: {}, dinner: {} }, mealDraft: { breakfast: null, dinner: null }, shelfIdx: 0,
+      art: null, frArtKidDraft: '', frArtDel: null, artMeals: { breakfast: {}, dinner: {} }, mealDraft: { breakfast: null, dinner: null }, shelfIdx: 0, bcOpen: lsGet(BCKEY, true) !== false, bcDraft: '', bcKind: null, bcSeen: lsGet(BCSEEN, {}) || {},
       famOk: false, fam: null, famBusy: false, famErr: '', famEvents: [], famLastSeen: 0, famPlans: [], pushState: 'unknown',
       backupAt: ((lsGet(FKEY, {}) || {}).token ? (lsGet(FKEY, {}) || {}).bAt : (lsGet(VKEY, {}) || {}).bAt) || 0, moveCode: null,
       famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }, famInvited: false,
@@ -3910,13 +3977,13 @@ class Component extends DCLogic {
   setFamForm(p) { this.setState(s => ({ famForm: { ...s.famForm, ...p } })); }
   async famInit() {
     let q = null; try { q = new URLSearchParams(location.search); } catch (e) {}
-    const join = q && q.get('join'), tab = q && q.get('tab'), q0 = location.search || '';
+    const join = q && q.get('join'), tab = q && q.get('tab'), q0 = location.search || '', mc = q && /^\d{4}-\d{2}-\d{2}$/.test(q.get('mchat') || '') ? q.get('mchat') : '';
     // Arriving from the old Lunch Buddy address: #hbmove=ABCD-2345 (this phone's one-time move code) or #hbmove= (nothing to move).
     const hm = HB_OLD ? null : /^#hbmove=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})?$/.exec(location.hash || '');
     if (hm && hm[1]) this.setState(s => ({ tab: 'family', famForm: { ...s.famForm, moveCode: hm[1].toUpperCase() } }));
     if (join) this.setState(s => ({ tab: 'family', famInvited: true, famForm: { ...s.famForm, role: '', code: join.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) } }));
     else if (tab === 'family' || tab === 'plan') this.setState({ tab });
-    if (join || tab || hm) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    if (join || tab || hm || mc) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     let ok = false;
     try { const r = await fetch('/api/health', { cache: 'no-store' }); const j = await r.json(); ok = !!(r.ok && j && j.family); } catch (e) {}
     if (!ok && HB_OLD) { this.setState({ hbMove: { err: true } }); return; }
@@ -3926,7 +3993,9 @@ class Component extends DCLogic {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
       navigator.serviceWorker.addEventListener('message', e => {
         if (!e.data || e.data.type !== 'lb-open') return;
-        let t = null; try { t = new URL(e.data.url).searchParams.get('tab'); } catch (err) {}
+        let u = null; try { u = new URL(e.data.url).searchParams; } catch (err) {}
+        const t = u && u.get('tab'), m = u && u.get('mchat');
+        if (m && /^\d{4}-\d{2}-\d{2}$/.test(m)) { this.bcJump(m); return; }
         this.goTab(t === 'plan' ? 'plan' : 'family');
       });
     }
@@ -3936,9 +4005,12 @@ class Component extends DCLogic {
     });
     this._updTick = 0;
     this._famTimer = setInterval(() => { if (document.visibilityState === 'visible') { this.famRefresh(); if (++this._updTick % 10 === 0) this.hbCheckUpdate(0); } }, 60000);
+    // While the breakfast chat is open on screen, check for new messages more often.
+    this._bcTimer = setInterval(() => { const st = this.state; if (document.visibilityState === 'visible' && st.tab === 'menu' && st.bcOpen && this.famActive() && !this._famRefreshing) this.frLoad(st.weekStart); }, 15000);
     await this.famRefresh();
     if (HB_OLD) { await this.hbForward(q0); return; }
     if (hm) { if (hm[1] && !(this.state.fam && this.state.fam.me)) await this.redeemMove(); else if (!hm[1]) this.flash('🔥 Lunch Buddy is now Hearthbeat'); }
+    if (mc && this.famActive()) this.bcJump(mc);
     if (join && !(this.state.fam && this.state.fam.me)) setTimeout(() => { const el = document.getElementById('fam-join'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
   }
   // A newer Hearthbeat is live. Coming back after 3+ minutes away (nothing half-typed), the app reloads
@@ -4211,6 +4283,7 @@ class Component extends DCLogic {
     else if (e.kind === 'created') { emoji = '🏡'; text = `${who} started ${e.family}`; }
     else if (e.kind === 'synced') { emoji = '🔄'; text = `${who} shared ${e.days} day${e.days === 1 ? '' : 's'} of lunch plans`; }
     else if (e.kind === 'moved') { emoji = '📲'; text = `${who} moved to a new phone`; }
+    else if (e.kind === 'mchat') { emoji = e.k === 'pick' ? '🙋' : '💡'; text = `${who} ${e.k === 'pick' ? 'would like' : 'suggested'} ${e.text} for ${e.slot || 'breakfast'} on ${dayLbl(e.day)}`; }
     const isNew = !e.mine && e.id > lastSeen;
     return { emoji, text, when: ago(e.at), isNew, bg: isNew ? '#FFF1C2' : '#FFF7EC' };
   }
@@ -5100,7 +5173,7 @@ class Component extends DCLogic {
     const k = iso(ws);
     try {
       const r = await this.api('GET', `rhythm?start=${k}&end=${iso(add(ws, 6))}`);
-      this.setState(s => ({ frWeeks: { ...s.frWeeks, [k]: r }, frBoard: r.board || [], frTotals: { ...s.frTotals, ...(r.totals || {}) } }));
+      this.setState(s => ({ frWeeks: { ...s.frWeeks, [k]: r }, frBoard: r.board || [], frTotals: { ...s.frTotals, ...(r.totals || {}) } }), () => { if (k === iso(this.state.weekStart)) this.bcMarkSeen(); });
       if ('rates' in r && !this.state.ratesBusy) this.setRates(r.rates);
     } catch (e) { this.famFail(e, true); }
   }
@@ -5221,11 +5294,57 @@ class Component extends DCLogic {
       .then(() => this.flash('🍽️ Plate cleared'))
       .catch(() => { this.artMealSet(meal, day, prev); this.flash('⚠️ Couldn’t save that. Please try again.'); });
   }
+  // ── Breakfast chat (family app): on each day's breakfast, kids send their pick, parents suggest, anyone replies.
+  // Everyone else in the family gets an alert. The chat folds away; this phone remembers which way it was. ──
+  bcList(day) { const wk = this.state.frWeeks[iso(this.state.weekStart)]; return ((wk && wk.chat) || []).filter(c => c.day === day && c.slot === 'breakfast'); }
+  bcToggle() { const open = !this.state.bcOpen; lsSet(BCKEY, open); this.setState({ bcOpen: open }, () => { if (open) this.bcMarkSeen(); }); }
+  bcMarkSeen() {
+    if (!this.state.bcOpen || this.state.tab !== 'menu' || !this.famActive()) return;
+    const day = this.curKey(), l = this.bcList(day), last = l.length ? l[l.length - 1].at : 0;
+    if (!last || (this.state.bcSeen[day] || 0) >= last) return;
+    const seen = { ...this.state.bcSeen, [day]: last }, cut = iso(add(new Date(), -21));
+    Object.keys(seen).forEach(d => { if (d < cut) delete seen[d]; });
+    lsSet(BCSEEN, seen); this.setState({ bcSeen: seen });
+  }
+  // A kid's first dish of the day is their pick, a parent's a suggestion; after that the box writes messages.
+  bcKindNow(day) {
+    if (this.state.bcKind) return this.state.bcKind;
+    const me = this.frMe(); if (!me) return 'msg';
+    const dish = me.role === 'kid' ? 'pick' : 'idea';
+    return this.bcList(day).some(c => c.by === me.id && c.kind === dish) ? 'msg' : dish;
+  }
+  bcSend(text, kind) {
+    const day = this.curKey(), typed = text == null;
+    kind = kind || this.bcKindNow(day);
+    const t = String(typed ? this.state.bcDraft : text).replace(/\s+/g, ' ').trim().slice(0, kind === 'msg' ? 200 : 40);
+    if (!t) { this.flash(kind === 'msg' ? '✏️ Write a message first' : '✏️ Type the dish first'); return; }
+    const done = kind === 'pick' ? '🙋 Sent to your family' : kind === 'idea' ? '💡 Suggestion sent' : '💬 Sent';
+    this.frDo(async () => {
+      await this.api('POST', 'rhythm/chat', { day, slot: 'breakfast', kind, text: t });
+      if (typed) this.setState({ bcDraft: '', bcKind: null });
+    }, done).then(() => this.bcMarkSeen());
+  }
+  bcDelete(c) {
+    if (!this.frAsk('Delete this message?')) return;
+    this.frDo(() => this.api('POST', 'rhythm/chat/delete', { id: c.id }), '🗑️ Message deleted');
+  }
+  // Opened from a breakfast chat alert: that day's breakfast, with the chat open.
+  bcJump(day) {
+    const d = new Date(day + 'T12:00'); if (isNaN(d.getTime())) return;
+    lsSet(BCKEY, true);
+    const ws = monOf(d), same = iso(ws) === iso(this.state.weekStart);
+    this.setState({ tab: 'menu', weekStart: ws, dayIdx: (d.getDay() + 6) % 7, bcOpen: true, bcKind: null, mealDraft: { breakfast: null, dinner: null } }, async () => {
+      if (!same) this.load();
+      if (this.famActive()) { this.famLoadPlans(); await this.frLoad(ws); }
+      this.bcMarkSeen();
+      setTimeout(() => { const el = document.getElementById('lb-bchat') || document.getElementById('lb-breakfast'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150);
+    });
+  }
   // The same plates in the family app: in a family, parents set the family's dish for the day (the one chosen in
   // rhythm meals; a replaced dish nobody voted for is removed); on a phone that isn't in a family, it's saved on the phone.
   famChosen(meal, day) { const wk = this.state.frWeeks[iso(this.state.weekStart)]; return (wk ? wk.meals : []).find(m => m.day === day && m.slot === meal && m.chosen) || null; }
-  plateSave(meal, day) {
-    const t = String(this.state.mealDraft[meal] || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  plateSave(meal, day, dish) {
+    const t = String(dish ?? this.state.mealDraft[meal] ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!t) { this.flash('✏️ Type the dish first'); return; }
     const msg = meal === 'breakfast' ? `🍳 Breakfast is ${t}` : `🍲 Dinner is ${t}`, done = () => this.setState(s => ({ mealDraft: { ...s.mealDraft, [meal]: null } }));
     if (this.famActive()) {
@@ -5552,7 +5671,7 @@ class Component extends DCLogic {
         label, date: add(ws, i).getDate(), emoji: we ? '🏡' : m ? foodPic(m[0].items[0], `d${i}`) : '🍽️', hasBadge: !!s.badges[dk], hasAdd: !we && !!(s.favs[dk] || []).length,
         bg: sel ? 'linear-gradient(180deg,#FF8270 0%,#F2563F 100%)' : we ? '#FFF7EC' : '#fff', fg: sel ? '#fff' : '#3B2A20', border: sel ? 'transparent' : 'rgba(120,90,60,.12)',
          shadow: sel ? '0 12px 18px -9px rgba(220,70,45,.7),inset 0 1px 0 rgba(255,255,255,.35)' : '0 6px 12px -8px rgba(80,55,30,.4),inset 0 -2px 0 rgba(120,90,60,.07)',
-        onClick: () => this.setState({ dayIdx: i, mealDraft: { breakfast: null, dinner: null } })
+        onClick: () => this.setState({ dayIdx: i, mealDraft: { breakfast: null, dinner: null }, bcKind: null }, () => this.bcMarkSeen())
       };
     });
     let ti = 0;
@@ -6471,14 +6590,52 @@ class Component extends DCLogic {
           const it = art ? (s.artMeals[meal] || {})[k] || null : fam ? (pick ? { t: pick.title } : null) : s.home[meal][k] ? { t: s.home[meal][k] } : null;
           const d = s.mealDraft[meal], editing = d !== null && d !== undefined;
           const setD = v => this.setState(x => ({ mealDraft: { ...x.mealDraft, [meal]: v } }));
+          // Breakfast chat (family app only).
+          const chatOn = fam && meal === 'breakfast', me = chatOn ? this.frMe() : null;
+          const chat = (() => {
+            if (!chatOn || !me) return { chatOn: false };
+            const cl = ((fWk && fWk.chat) || []).filter(m => m.day === k && m.slot === meal), seenAt = s.bcSeen[k] || 0;
+            const fresh = cl.filter(m => m.by !== me.id && m.at > seenAt).length, last = cl[cl.length - 1];
+            const kidMe = me.role === 'kid', kind = this.bcKindNow(k), past = k < iso(new Date()), open = s.bcOpen;
+            const onPlate = m => m.kind !== 'msg' && !!it && it.t.toLowerCase() === m.text.toLowerCase();
+            const yesText = m => `👍 Yes please, ${m.text}!`, saidYes = new Set(cl.filter(x => x.by === me.id && x.kind === 'msg').map(x => x.text));
+            const kinds = kidMe ? [['pick', '🙋 My pick'], ['msg', '💬 Message']] : [['idea', '💡 Suggest'], ['msg', '💬 Message']];
+            return {
+              chatOn: true, chatOpen: open, chatShut: !open, chevron: open ? '▴' : '▾', chatToggle: () => this.bcToggle(),
+              chatToggleAria: open ? 'Hide the breakfast chat' : 'Show the breakfast chat',
+              chatCount: cl.length ? `${cl.length}` : '', chatHasCount: cl.length > 0 && !fresh, chatFresh: fresh ? `${fresh} new` : '', chatHasFresh: fresh > 0,
+              chatPreview: last ? `${last.by === me.id ? 'You' : last.name}: ${last.kind === 'pick' ? '🙋 ' : last.kind === 'idea' ? '💡 ' : ''}${last.text}` : past ? 'No messages' : kidMe ? 'Tell your family what you’d like' : 'Suggest a breakfast, or ask what they’d like',
+              chatEmpty: cl.length === 0, chatEmptyText: past ? 'Nobody wrote about this breakfast.' : kidMe ? 'What would you like for breakfast? Send your pick and your family gets an alert.' : 'Suggest a breakfast, or ask the kids what they’d like. Everyone gets an alert.',
+              chatMsgs: cl.map(m => {
+                const mine = m.by === me.id, dish = m.kind !== 'msg', placed = onPlate(m);
+                return {
+                  align: mine ? 'flex-end' : 'flex-start', bg: m.role === 'kid' ? '#E4F2FF' : '#FFF0CC',
+                  who: `${mine ? 'You' : m.name} · ${ago(m.at)}`, isDish: dish, isMsg: !dish, text: m.text,
+                  dishEmoji: dish ? foodPic(m.text, 'c' + m.id) : '', dishTag: m.kind === 'pick' ? `🙋 ${mine ? 'Your' : `${m.name}’s`} pick` : `💡 ${mine ? 'Your' : `${m.name}’s`} suggestion`,
+                  placed, canMake: dish && par && !placed && !past, make: () => this.plateSave('breakfast', k, m.text),
+                  canYes: dish && kidMe && m.kind === 'idea' && !mine && !placed && !past && !saidYes.has(yesText(m)), yes: () => this.bcSend(yesText(m), 'msg'),
+                  canDel: mine || !kidMe, del: () => this.bcDelete(m), delAria: 'Delete this message', delOrder: mine ? '0' : '2'
+                };
+              }),
+              chatPast: past, chatCanWrite: !past,
+              chatKinds: kinds.map(([v, label]) => ({ label, onClick: () => this.setState({ bcKind: v }),
+                bg: kind === v ? '#3B2A20' : '#fff', fg: kind === v ? '#fff' : '#3B2A20' })),
+              chatDraft: s.bcDraft, onChatDraft: e => this.setState({ bcDraft: e.target.value }),
+              onChatKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.bcSend(); } },
+              chatSend: () => this.bcSend(), chatMax: kind === 'msg' ? '200' : '40',
+              chatPh: kind === 'pick' ? 'What would you like? e.g. Waffles' : kind === 'idea' ? 'Suggest a breakfast, e.g. Oatmeal' : 'Write a message…',
+              chatAlertHint: !!(s.fam && s.fam.pushOn === false)
+            };
+          })();
           return {
             day: `${FDAYSL[s.dayIdx]}, ${MON[day.getMonth()]} ${day.getDate()}`, emoji: it ? foodPic(it.t, meal[0] + k) : '🍽️', emojiOp: it ? '1' : '.32',
-            title: it ? it.t : par ? c.ask : c.surprise, sub: it ? c.love : par ? (solo ? 'Type the dish below.' : 'Type the dish below. Everyone sees it here.') : c.wait,
+            title: it ? it.t : par ? c.ask : c.surprise, sub: it ? c.love : par ? (solo ? 'Type the dish below.' : 'Type the dish below. Everyone sees it here.') : chatOn ? 'Send your pick in the chat below.' : c.wait,
             showForm: par && (editing || !it), showChange: par && !!it && !editing, cancelShow: par && editing && !!it,
             val: d ?? '', ph: c.ph, onInput: e => setD(e.target.value),
             save: () => art ? this.artMealSave(meal, k) : this.plateSave(meal, k), change: () => setD(it ? it.t : ''), cancel: () => setD(null),
             remove: () => art ? this.artMealClear(meal, k) : this.plateClear(meal, k),
-            showIdeas: fam && (!par || ideas.length > 0) && !editing,
+            showIdeas: fam && (chatOn ? ideas.length > 0 : (!par || ideas.length > 0)) && !editing,
+            ...chat,
             ideasLabel: ideas.length ? `💡 ${ideas.length} idea${ideas.length > 1 ? 's' : ''} up for a vote ›` : '💡 Suggest a dish ›', onIdeas: () => this.frMealOpen(k, meal)
           };
         };
