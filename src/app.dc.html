@@ -3573,7 +3573,7 @@ const goalRoom = ({ fly, land, n, pop, hud, allDone }) => {
   return h(React.Fragment, null,
     roomArt(),
     h('div', { style: { position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', gap: 6, padding: '10px 10px 0' } }, chip(hud.earn, '#B4461A'), chip(hud.used, '#155A86')),
-    h('div', { style: { position: 'relative', zIndex: 3, height: rows * 82 + 22 } },
+    h('div', { style: { position: 'relative', zIndex: 3, height: n ? rows * 82 + 22 : 150 } },
       fly.length ? fly.map(flyer) : h('div', { style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: "'Baloo 2',sans-serif", fontSize: 20, fontWeight: 800, color: '#8E3420', textShadow: '0 2px 0 rgba(255,255,255,.8)', padding: '0 16px' } }, allDone)),
     h('div', { style: { position: 'relative', zIndex: 4, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: '4px 6px', minHeight: 64, marginTop: 'auto', padding: '4px 8px 12px' } }, land.map(lander)),
     burst);
@@ -5635,7 +5635,7 @@ class Component extends DCLogic {
       if (!key || fk < tIso || !(famKid || (famParent && kidLoaded) || (!!art && !famParent))) return off;
       const raw = (s.fpDeals[key] || {})[fk] || null, sig = planSig(fpBl);
       const d = raw && raw.sig === sig ? raw : raw && raw.ask ? { ...raw, kidAt: 0, parentId: '', parentAt: 0, what: '' } : null;
-      if (!fpBl.length && !(d && d.ask)) return off;
+      const empty = !fpBl.length && !(d && d.ask);   // nothing planned yet (and no parent idea waiting)
       const nm = id => id === 'preview' ? ['Your parent', 'your parent'] : famAct && id === fam.me.id ? ['You', 'you'] : (n => [n, n])((famMembersAll.find(m => m.id === id) || {}).nickname || 'A parent');
       const [PS, pm] = d && d.parentId ? nm(d.parentId) : ['A parent', 'a parent'], [AS] = d && d.askBy ? nm(d.askBy) : ['A parent'];
       const st = !d ? 'draft' : d.kidAt && d.parentAt ? 'set' : d.parentAt ? 'yes' : d.ask ? 'ask' : d.kidAt ? 'sent' : 'draft';
@@ -5649,13 +5649,15 @@ class Component extends DCLogic {
       let icon, title, sub, btns = [];
       if (famParent) {
         const idea = btn(mineAsk && st === 'ask' ? '✏️ Change my idea' : '💬 Suggest a change', openAsk, 'plain');
-        if (st === 'draft') { icon = '🎨'; title = `${kidName} is still planning`; sub = 'Say yes now, suggest a change, or add something yourself.'; btns = [btn('✅ Looks good', ok, 'main'), idea]; }
+        if (empty) { icon = '🎨'; title = `${kidName} hasn’t planned this day yet`; sub = 'Suggest an idea, or add something on the fireplace yourself.'; btns = [btn('💡 Suggest an idea', openAsk, 'plain')]; }
+        else if (st === 'draft') { icon = '🎨'; title = `${kidName} is still planning`; sub = 'Say yes now, suggest a change, or add something yourself.'; btns = [btn('✅ Looks good', ok, 'main'), idea]; }
         else if (st === 'sent') { icon = '📨'; title = `${kidName} sent this plan for your yes`; sub = 'Look it over below, then answer.'; btns = [btn('✅ Looks good', ok, 'main'), idea]; }
         else if (st === 'ask') { icon = '💬'; title = d.kidAt ? `${kidName} sent the plan back` : mineAsk ? `Your idea is with ${kidName}` : `${AS}’s idea is with ${kidName}`; sub = d.kidAt ? 'Have a look. Say yes if it works.' : `${kidName} can change the plan and send it back.`; btns = fpBl.length ? [btn('✅ Looks good', ok, 'main'), idea] : [idea]; }
         else if (st === 'yes') { icon = '⏳'; title = `Waiting for ${kidName}`; sub = d.what ? `${PS} ${d.what}. ${kidName} gets a heads-up and taps Sounds good.` : `${PS} said yes. ${kidName} sets the plan when they’re done.`; btns = [idea]; }
         else { icon = '🤝'; title = `Plan set with ${kidName}`; sub = `${PS} and ${kidName} both said yes.`; btns = [idea]; }
       } else {
-        if (st === 'draft') { icon = '📨'; title = 'Ready? Send it to your parents'; sub = 'They can say yes or suggest a change. Once you both say yes, the plan is set.'; btns = [btn('📨 Send to my parents', send, 'send')]; }
+        if (empty) { icon = '🎨'; title = 'Plan your afternoon first'; sub = 'Add logs and bricks on the fireplace, then send the plan to your parents.'; }
+        else if (st === 'draft') { icon = '📨'; title = 'Ready? Send it to your parents'; sub = 'They can say yes or suggest a change. Once you both say yes, the plan is set.'; btns = [btn('📨 Send to my parents', send, 'send')]; }
         else if (st === 'sent') { icon = '⏳'; title = 'Sent to your parents'; sub = 'Waiting for a yes. If you change something, send it again.'; }
         else if (st === 'ask') { icon = '💬'; title = `${AS} has an idea`; sub = d.kidAt ? 'You sent your plan back. Waiting for a yes.' : 'Change your plan if you like, then send it back.'; btns = d.kidAt || !fpBl.length ? [] : [btn('📨 Send it back', send, 'send')]; }
         else if (st === 'yes') {
@@ -5800,7 +5802,7 @@ class Component extends DCLogic {
       fpHasLockNote: (!famParent && !fpEdit) || fpSample,
       fpLockNote: fpSample ? `👀 This is an example. Once your kids join the family${fam.family && fam.family.code ? ` with invite code ${fam.family.code}` : ''} (on the 👪 Family tab), their real after-school plans show up here.`
         : `🔒 This day is locked. You can add and check off activities for today, the days ahead, and the last ${FP_PAST} days.`,
-      fpShowGrid: fpBl.length > 0 && (!famParent || fpSample || (!!viewKid && kidLoaded)), fpLoadingKid: !!(famParent && viewKid && !kidLoaded), fpKidName: kidName,
+      fpShowGrid: (fpBl.length > 0 || fpEdit) && (!famParent || fpSample || (!!viewKid && kidLoaded)), fpLoadingKid: !!(famParent && viewKid && !kidLoaded), fpKidName: kidName,
       fpRoast: roastArrow(),
       fpListTitle: fpSample ? 'Example goals' : famParent ? `${kidName}’s goals` : fk === tIso ? 'My goals for today' : `My goals for ${FDAYSL[s.fpIdx]}`,
       fpListHeart: fpSample ? 'Kids check off each goal: logs and bricks earn 🔥, the ice potion uses it. 💛' : famParent ? `Cheer ${kidName} on, one step at a time. 💛` : fpEdit ? 'One step at a time. You’ve got this! 💛' : 'Look how far you came. 💛',
@@ -5859,8 +5861,10 @@ class Component extends DCLogic {
           fpRoomOn: roomOn, fpListOn: !roomOn, fpViewOpts: [vBtn('room', '🎯 Goal room'), vBtn('list', '📋 List')],
           fpRoomAria: `Goal room: ${fly.length} ${fly.length === 1 ? 'task' : 'tasks'} flying, ${land.length} caught`,
           fpRoom: roomOn ? goalRoom({ fly, land, n: orbs.length, pop: s.fpPop, hud: { earn: `🔥 +${fpX.earn} earned`, used: `🧊 ${fpX.used ? sgn(-fpX.used) : '0'} used` },
-            allDone: famParent ? `🎉 ${kidName} caught them all!` : fpSample ? '🎉 All caught!' : '🎉 You caught them all!' }) : null,
-          fpRoomHint: fpSample ? 'Kids tap each flying task to catch it when it’s done: logs and bricks earn 🔥, screens use it.'
+            allDone: !fpBl.length ? (famParent ? `${kidName} hasn’t planned this day yet` : 'Nothing flying yet. Plan something on the fireplace!')
+              : famParent ? `🎉 ${kidName} caught them all!` : fpSample ? '🎉 All caught!' : '🎉 You caught them all!' }) : null,
+          fpRoomHint: !fpBl.length && !fpSample ? (famParent ? `When ${kidName} plans this day, each task flies in here, and ${kidName} catches it once it’s done.` : 'Every log, brick and potion you plan flies in here. Tap one to catch it once it’s done!')
+            : fpSample ? 'Kids tap each flying task to catch it when it’s done: logs and bricks earn 🔥, screens use it.'
             : famParent ? `${kidName} taps each task to catch it once it’s done.${talkOn ? ' Tap one to cheer or leave a note.' : ''} To change the plan, switch to List.`
             : !fpEdit ? (talkOn ? 'Everything you caught that day. Tap one to see its cheers and notes.' : 'Everything you caught that day.')
             : `Finished a task? Tap it to catch it! Logs and bricks earn 🔥, screens use it. Tap a caught one to ${talkOn ? 'see its cheers and notes, or to ' : ''}let it fly again. To change a task, switch to List.`,
