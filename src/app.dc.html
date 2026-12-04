@@ -575,7 +575,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
           <h2 style="font-family:'Baloo 2',sans-serif;font-size:22px;margin:0;font-weight:800;line-height:1.1;white-space:nowrap">🏡 Dinner at home</h2>
           <span style="font-size:13px;font-weight:700;color:#9A5B3A;white-space:nowrap">{{ dn.day }}</span>
         </div>
-        <div style="border-radius:24px;padding:20px 12px 16px;background-color:#FFF6EE;background-image:repeating-linear-gradient(0deg,rgba(214,98,88,.16) 0 13px,transparent 13px 26px),repeating-linear-gradient(90deg,rgba(214,98,88,.16) 0 13px,transparent 13px 26px);box-shadow:inset 0 2px 7px rgba(140,60,40,.16),0 1px 0 #fff;display:flex;flex-direction:column;align-items:center;gap:14px">
+        <div role="{{ dn.plateRole }}" tabindex="{{ dn.plateTab }}" aria-label="{{ dn.plateAria }}" sc-camel-on-click="{{ dn.plateTap }}" sc-camel-on-key-down="{{ dn.plateKey }}" style="cursor:{{ dn.plateCursor }};border-radius:24px;padding:20px 12px 16px;background-color:#FFF6EE;background-image:repeating-linear-gradient(0deg,rgba(214,98,88,.16) 0 13px,transparent 13px 26px),repeating-linear-gradient(90deg,rgba(214,98,88,.16) 0 13px,transparent 13px 26px);box-shadow:inset 0 2px 7px rgba(140,60,40,.16),0 1px 0 #fff;display:flex;flex-direction:column;align-items:center;gap:14px">
           <div style="display:flex;align-items:center;justify-content:center;gap:8px">
             <span aria-hidden="true" style="font-size:30px;line-height:1;transform:rotate(-10deg);filter:drop-shadow(0 4px 3px rgba(90,50,30,.25))">🍴</span>
             <div style="width:168px;height:168px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle closest-side,#FFFFFF 0 60%,#EFE6DB 62% 64%,#FFFFFF 66% 80%,#E5917D 81% 83%,#FFFFFF 84% 86%,#E5917D 87% 88%,#FBF7F1 90% 100%);box-shadow:0 18px 22px -12px rgba(110,55,25,.5),0 4px 8px rgba(110,55,25,.14),inset 0 -5px 10px rgba(150,110,80,.16),inset 0 3px 0 #fff">
@@ -585,26 +585,37 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
           </div>
           <div style="text-align:center;background:rgba(255,252,247,.95);border-radius:16px;padding:8px 14px;box-shadow:0 6px 12px -6px rgba(110,55,25,.35);max-width:100%;box-sizing:border-box">
             <div style="font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800;line-height:1.15;overflow-wrap:anywhere">{{ dn.title }}</div>
-            <div style="font-size:12px;font-weight:700;color:#9A5B3A;margin-top:2px">{{ dn.sub }}</div>
+            <div style="font-size:12px;line-height:16px;font-weight:700;color:#9A5B3A;margin-top:2px">{{ dn.sub }}</div>
           </div>
         </div>
-        <sc-if value="{{ dn.showForm }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;gap:8px">
-            <input value="{{ dn.val }}" sc-camel-on-change="{{ dn.onInput }}" maxlength="40" aria-label="Tonight’s dinner" placeholder="{{ dn.ph }}" style="flex:1;min-width:0;height:48px;border-radius:16px;border:1px solid #EBD3BE;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(140,80,40,.12)">
-            <button sc-camel-on-click="{{ dn.save }}" style="flex:none;height:48px;padding:0 18px;border-radius:16px;border:none;background:linear-gradient(180deg,#D4663A 0%,#B4481F 100%);color:#fff;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;cursor:pointer;text-shadow:0 1px 0 rgba(100,30,5,.3);box-shadow:0 7px 12px -5px rgba(170,70,25,.55),inset 0 1px 0 rgba(255,255,255,.35)">Save</button>
-          </div>
-          <sc-if value="{{ dn.cancelShow }}" hint-placeholder-val="{{ false }}">
-            <div style="display:flex;justify-content:center;gap:8px">
-              <button sc-camel-on-click="{{ dn.cancel }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">Keep it</button>
-              <button sc-camel-on-click="{{ dn.remove }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#A23A2A;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">🗑️ Clear the plate</button>
+        <sc-if value="{{ dn.inlineEdit }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ dn.showForm }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:8px">
+              <input value="{{ dn.val }}" sc-camel-on-change="{{ dn.onInput }}" maxlength="40" aria-label="Tonight’s dinner" placeholder="{{ dn.ph }}" style="flex:1;min-width:0;height:48px;border-radius:16px;border:1px solid #EBD3BE;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(140,80,40,.12)">
+              <button sc-camel-on-click="{{ dn.save }}" style="flex:none;height:48px;padding:0 18px;border-radius:16px;border:none;background:linear-gradient(180deg,#D4663A 0%,#B4481F 100%);color:#fff;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;cursor:pointer;text-shadow:0 1px 0 rgba(100,30,5,.3);box-shadow:0 7px 12px -5px rgba(170,70,25,.55),inset 0 1px 0 rgba(255,255,255,.35)">Save</button>
             </div>
+            <sc-if value="{{ dn.cancelShow }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;justify-content:center;gap:8px">
+                <button sc-camel-on-click="{{ dn.cancel }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">Keep it</button>
+                <button sc-camel-on-click="{{ dn.remove }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#A23A2A;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">🗑️ Clear the plate</button>
+              </div>
+            </sc-if>
+          </sc-if>
+          <sc-if value="{{ dn.showChange }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ dn.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">✏️ Change tonight’s dinner</button>
+          </sc-if>
+          <sc-if value="{{ dn.showIdeas }}" hint-placeholder-val="{{ false }}">
+            <button sc-camel-on-click="{{ dn.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">{{ dn.ideasLabel }}</button>
           </sc-if>
         </sc-if>
-        <sc-if value="{{ dn.showChange }}" hint-placeholder-val="{{ false }}">
-          <button sc-camel-on-click="{{ dn.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">✏️ Change tonight’s dinner</button>
-        </sc-if>
-        <sc-if value="{{ dn.showIdeas }}" hint-placeholder-val="{{ false }}">
-          <button sc-camel-on-click="{{ dn.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">{{ dn.ideasLabel }}</button>
+        <sc-if value="{{ dn.chatOn }}" hint-placeholder-val="{{ false }}">
+          <button id="lb-dchat" sc-camel-on-click="{{ dn.pageOpenFn }}" aria-label="{{ dn.chatAria }}" style="width:100%;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px 8px 14px;border:none;border-radius:20px;background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px #F0DCC6,0 8px 16px -12px rgba(110,55,25,.45);cursor:pointer;font-family:inherit;color:#3B2A20;text-align:left">
+            <span aria-hidden="true" style="flex:none;font-size:20px;line-height:1">💬</span>
+            <span style="flex:1;min-width:0;font-size:14px;font-weight:700;color:#5A4030;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ dn.chatPreview }}</span>
+            <sc-if value="{{ dn.chatHasCount }}" hint-placeholder-val="{{ false }}"><span style="flex:none;min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:#F3E4D6;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">{{ dn.chatCount }}</span></sc-if>
+            <sc-if value="{{ dn.chatHasFresh }}" hint-placeholder-val="{{ false }}"><span style="flex:none;height:22px;padding:0 8px;border-radius:999px;background:#E2553F;color:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center">{{ dn.chatFresh }}</span></sc-if>
+            <span aria-hidden="true" style="flex:none;font-size:22px;font-weight:900;line-height:1;color:#9A5B3A">›</span>
+          </button>
         </sc-if>
       </section>
       </sc-if>
@@ -2806,51 +2817,73 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
     </div>
   </sc-if>
 
-  <sc-if value="{{ bf.pageOpen }}" hint-placeholder-val="{{ false }}">
-    <div role="dialog" aria-modal="true" aria-label="{{ bf.pageAria }}" style="position:fixed;left:0;right:0;top:{{ bf.pageTop }};height:{{ bf.pageH }};z-index:9;display:flex;justify-content:center;background:radial-gradient(110% 55% at 100% 0%,rgba(255,206,84,.5) 0%,rgba(255,206,84,0) 60%),linear-gradient(180deg,#FFF3D2 0%,#FFFAEC 45%,#FBF3E8 100%)">
+  <sc-if value="{{ bp.pageOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="{{ bp.pageAria }}" style="position:fixed;left:0;right:0;top:{{ bp.pageTop }};height:{{ bp.pageH }};z-index:9;display:flex;justify-content:center;background:{{ bp.pageBg }}">
       <div style="width:100%;max-width:440px;height:100%;min-height:0;display:flex;flex-direction:column">
-        <div style="flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;border-bottom:1px solid #F2DDA8">
-          <span aria-hidden="true" style="flex:none;font-size:30px;line-height:1">🌅</span>
+        <div style="flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;border-bottom:1px solid {{ bp.line }}">
+          <span aria-hidden="true" style="flex:none;font-size:30px;line-height:1">{{ bp.pageEmoji }}</span>
           <div style="min-width:0;flex:1">
-            <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#A4660E">Breakfast at home</div>
-            <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;line-height:1.1">{{ bf.day }}</div>
+            <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:{{ bp.accent }}">{{ bp.pageLabel }}</div>
+            <div style="font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:800;line-height:1.1">{{ bp.day }}</div>
           </div>
-          <button aria-label="Close" sc-camel-on-click="{{ bf.pageClose }}" style="width:44px;height:44px;border-radius:50%;border:none;background:#fff;box-shadow:0 6px 12px -7px rgba(80,55,30,.45),inset 0 -2px 0 rgba(120,90,60,.08);font-size:16px;font-weight:800;color:#3B2A20;cursor:pointer;flex:none;padding:0">✕</button>
+          <button aria-label="Close" sc-camel-on-click="{{ bp.pageClose }}" style="width:44px;height:44px;border-radius:50%;border:none;background:#fff;box-shadow:0 6px 12px -7px rgba(80,55,30,.45),inset 0 -2px 0 rgba(120,90,60,.08);font-size:16px;font-weight:800;color:#3B2A20;cursor:pointer;flex:none;padding:0">✕</button>
         </div>
         <div id="lb-bpage-list" style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
           <div style="display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px">
-            <div style="display:flex;align-items:center;gap:12px;border-radius:22px;padding:10px 12px;background-color:#FFF6DD;background-image:repeating-linear-gradient(0deg,rgba(232,160,30,.15) 0 13px,transparent 13px 26px),repeating-linear-gradient(90deg,rgba(232,160,30,.15) 0 13px,transparent 13px 26px);box-shadow:inset 0 2px 7px rgba(150,95,15,.16),0 1px 0 #fff">
-              <div style="width:84px;height:84px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle closest-side,#FFFFFF 0 60%,#EFE6DB 62% 64%,#FFFFFF 66% 80%,#E2A93A 81% 83%,#FFFFFF 84% 86%,#E2A93A 87% 88%,#FBF7F1 90% 100%);box-shadow:0 10px 14px -8px rgba(150,95,15,.42),inset 0 -3px 6px rgba(210,160,70,.16),inset 0 2px 0 #fff">
-                <span aria-hidden="true" style="font-size:34px;line-height:1;opacity:{{ bf.emojiOp }};filter:drop-shadow(0 4px 4px rgba(90,50,30,.25))">{{ bf.emoji }}</span>
+            <div style="display:flex;align-items:center;gap:12px;border-radius:22px;padding:10px 12px;background:{{ bp.rowBg }};box-shadow:inset 0 2px 7px rgba(150,95,15,.16),0 1px 0 #fff">
+              <div style="width:84px;height:84px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:{{ bp.ring }};box-shadow:0 10px 14px -8px rgba(150,95,15,.42),inset 0 -3px 6px rgba(210,160,70,.16),inset 0 2px 0 #fff">
+                <span aria-hidden="true" style="font-size:34px;line-height:1;opacity:{{ bp.emojiOp }};filter:drop-shadow(0 4px 4px rgba(90,50,30,.25))">{{ bp.emoji }}</span>
               </div>
               <div style="min-width:0;flex:1;background:rgba(255,252,247,.95);border-radius:14px;padding:8px 12px;box-shadow:0 6px 12px -6px rgba(150,95,15,.35)">
-                <div style="font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere">{{ bf.title }}</div>
-                <div style="font-size:12px;font-weight:700;color:#A4660E;margin-top:2px">{{ bf.subPage }}</div>
+                <div style="font-family:'Baloo 2',sans-serif;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere">{{ bp.title }}</div>
+                <div style="font-size:12px;font-weight:700;color:{{ bp.accent }};margin-top:2px">{{ bp.subPage }}</div>
               </div>
             </div>
-            <sc-if value="{{ bf.showForm }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;gap:8px">
-                <input value="{{ bf.val }}" sc-camel-on-change="{{ bf.onInput }}" maxlength="40" aria-label="Breakfast dish" placeholder="{{ bf.ph }}" style="flex:1;min-width:0;height:48px;border-radius:16px;border:1px solid #F0DCA8;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(150,95,15,.12)">
-                <button sc-camel-on-click="{{ bf.save }}" style="flex:none;height:48px;padding:0 18px;border-radius:16px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);color:#3B2A20;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 7px 12px -5px rgba(190,130,20,.55),inset 0 1px 0 rgba(255,255,255,.55)">Save</button>
-              </div>
-              <sc-if value="{{ bf.cancelShow }}" hint-placeholder-val="{{ false }}">
-                <div style="display:flex;justify-content:center;gap:8px">
-                  <button sc-camel-on-click="{{ bf.cancel }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">Keep it</button>
-                  <button sc-camel-on-click="{{ bf.remove }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#A23A2A;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">🗑️ Clear the plate</button>
+            <sc-if value="{{ bp.isBf }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ bp.showForm }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px">
+                  <input value="{{ bp.val }}" sc-camel-on-change="{{ bp.onInput }}" maxlength="40" aria-label="Breakfast dish" placeholder="{{ bp.ph }}" style="flex:1;min-width:0;height:48px;border-radius:16px;border:1px solid #F0DCA8;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(150,95,15,.12)">
+                  <button sc-camel-on-click="{{ bp.save }}" style="flex:none;height:48px;padding:0 18px;border-radius:16px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);color:#3B2A20;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 7px 12px -5px rgba(190,130,20,.55),inset 0 1px 0 rgba(255,255,255,.55)">Save</button>
                 </div>
+                <sc-if value="{{ bp.cancelShow }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;justify-content:center;gap:8px">
+                    <button sc-camel-on-click="{{ bp.cancel }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">Keep it</button>
+                    <button sc-camel-on-click="{{ bp.remove }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#A23A2A;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">🗑️ Clear the plate</button>
+                  </div>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{ bp.showChange }}" hint-placeholder-val="{{ false }}">
+                <button sc-camel-on-click="{{ bp.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">✏️ Change breakfast</button>
+              </sc-if>
+              <sc-if value="{{ bp.showIdeas }}" hint-placeholder-val="{{ false }}">
+                <button sc-camel-on-click="{{ bp.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">{{ bp.ideasLabel }}</button>
               </sc-if>
             </sc-if>
-            <sc-if value="{{ bf.showChange }}" hint-placeholder-val="{{ false }}">
-              <button sc-camel-on-click="{{ bf.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">✏️ Change breakfast</button>
+            <sc-if value="{{ bp.isDn }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ bp.showForm }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:8px">
+                  <input value="{{ bp.val }}" sc-camel-on-change="{{ bp.onInput }}" maxlength="40" aria-label="Tonight’s dinner" placeholder="{{ bp.ph }}" style="flex:1;min-width:0;height:48px;border-radius:16px;border:1px solid #EBD3BE;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(140,80,40,.12)">
+                  <button sc-camel-on-click="{{ bp.save }}" style="flex:none;height:48px;padding:0 18px;border-radius:16px;border:none;background:linear-gradient(180deg,#D4663A 0%,#B4481F 100%);color:#fff;font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;cursor:pointer;text-shadow:0 1px 0 rgba(100,30,5,.3);box-shadow:0 7px 12px -5px rgba(170,70,25,.55),inset 0 1px 0 rgba(255,255,255,.35)">Save</button>
+                </div>
+                <sc-if value="{{ bp.cancelShow }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;justify-content:center;gap:8px">
+                    <button sc-camel-on-click="{{ bp.cancel }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">Keep it</button>
+                    <button sc-camel-on-click="{{ bp.remove }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:#A23A2A;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">🗑️ Clear the plate</button>
+                  </div>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{ bp.showChange }}" hint-placeholder-val="{{ false }}">
+                <button sc-camel-on-click="{{ bp.change }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">✏️ Change tonight’s dinner</button>
+              </sc-if>
+              <sc-if value="{{ bp.showIdeas }}" hint-placeholder-val="{{ false }}">
+                <button sc-camel-on-click="{{ bp.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(110,55,25,.45),inset 0 -2px 0 #F3E4D6">{{ bp.ideasLabel }}</button>
+              </sc-if>
             </sc-if>
-            <sc-if value="{{ bf.showIdeas }}" hint-placeholder-val="{{ false }}">
-              <button sc-camel-on-click="{{ bf.onIdeas }}" style="align-self:center;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer;box-shadow:0 5px 9px -5px rgba(150,95,15,.4),inset 0 -2px 0 #F6E7C2">{{ bf.ideasLabel }}</button>
+            <div style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;margin-top:4px">{{ bp.chatTitle }}</div>
+            <sc-if value="{{ bp.chatEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:13px;font-weight:700;color:#8A6E5A;line-height:1.35;padding:0 2px">{{ bp.chatEmptyText }}</div>
             </sc-if>
-            <div style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:800;margin-top:4px">💬 Breakfast chat</div>
-            <sc-if value="{{ bf.chatEmpty }}" hint-placeholder-val="{{ false }}">
-              <div style="font-size:13px;font-weight:700;color:#8A6E5A;line-height:1.35;padding:0 2px">{{ bf.chatEmptyText }}</div>
-            </sc-if>
-            <sc-for list="{{ bf.chatMsgs }}" as="m" hint-placeholder-count="2">
+            <sc-for list="{{ bp.chatMsgs }}" as="m" hint-placeholder-count="2">
               <div style="display:flex;justify-content:{{ m.align }};align-items:center;gap:2px">
                 <sc-if value="{{ m.canDel }}" hint-placeholder-val="{{ false }}">
                   <button aria-label="{{ m.delAria }}" sc-camel-on-click="{{ m.del }}" style="order:{{ m.delOrder }};width:36px;height:44px;border:none;background:none;font-size:13px;cursor:pointer;flex:none;padding:0;opacity:.55">🗑️</button>
@@ -2868,7 +2901,7 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
                     <div style="font-size:12px;font-weight:800;color:#7A4B12">{{ m.dishTag }}</div>
                     <sc-if value="{{ m.placed }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;font-weight:900;color:#2E8A5E">✓ On the plate</div></sc-if>
                     <sc-if value="{{ m.canMake }}" hint-placeholder-val="{{ false }}">
-                      <button sc-camel-on-click="{{ m.make }}" style="align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);box-shadow:0 5px 10px -6px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55);font-family:inherit;font-size:13px;font-weight:900;color:#3B2A20;cursor:pointer">🍳 Make it breakfast</button>
+                      <button sc-camel-on-click="{{ m.make }}" style="align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);box-shadow:0 5px 10px -6px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55);font-family:inherit;font-size:13px;font-weight:900;color:#3B2A20;cursor:pointer">{{ m.makeLabel }}</button>
                     </sc-if>
                     <sc-if value="{{ m.canYes }}" hint-placeholder-val="{{ false }}">
                       <button sc-camel-on-click="{{ m.yes }}" style="align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:none;background:#fff;box-shadow:0 5px 10px -6px rgba(80,55,30,.45),inset 0 0 0 1px rgba(80,55,30,.1);font-family:inherit;font-size:13px;font-weight:900;color:#3B2A20;cursor:pointer">👍 Yes please</button>
@@ -2877,23 +2910,23 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
                 </div>
               </div>
             </sc-for>
-            <sc-if value="{{ bf.chatPast }}" hint-placeholder-val="{{ false }}">
-              <div style="font-size:12px;font-weight:700;color:#8A6E5A;text-align:center">This breakfast is over, so the chat is closed.</div>
+            <sc-if value="{{ bp.chatPast }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:12px;font-weight:700;color:#8A6E5A;text-align:center">{{ bp.pastNote }}</div>
             </sc-if>
           </div>
         </div>
-        <sc-if value="{{ bf.chatCanWrite }}" hint-placeholder-val="{{ true }}">
-          <div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px {{ bf.pagePadB }};border-top:1px solid rgba(120,90,60,.12);background:#FFFAEC;box-shadow:0 -12px 14px -14px rgba(80,55,30,.4)">
+        <sc-if value="{{ bp.chatCanWrite }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px {{ bp.pagePadB }};border-top:1px solid rgba(120,90,60,.12);background:{{ bp.barBg }};box-shadow:0 -12px 14px -14px rgba(80,55,30,.4)">
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0">
-              <sc-for list="{{ bf.chatKinds }}" as="ck" hint-placeholder-count="2">
+              <sc-for list="{{ bp.chatKinds }}" as="ck" hint-placeholder-count="2">
                 <button sc-camel-on-click="{{ ck.onClick }}" style="flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:none;background:{{ ck.bg }};color:{{ ck.fg }};box-shadow:0 4px 9px -6px rgba(80,55,30,.5),inset 0 0 0 1px rgba(80,55,30,.12);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">{{ ck.label }}</button>
               </sc-for>
             </div>
             <div style="display:flex;gap:8px">
-              <input value="{{ bf.chatDraft }}" sc-camel-on-change="{{ bf.onChatDraft }}" sc-camel-on-key-down="{{ bf.onChatKey }}" maxlength="{{ bf.chatMax }}" enterkeyhint="send" aria-label="Breakfast chat message" placeholder="{{ bf.chatPh }}" style="flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:16px;border:1px solid #F0DCA8;padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(150,95,15,.12)">
-              <button sc-camel-on-click="{{ bf.chatSend }}" style="flex:none;height:48px;border-radius:16px;border:none;background:linear-gradient(180deg,#FF9A5A 0%,#EE6A2E 100%);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:0 10px 16px -9px rgba(220,100,40,.6),inset 0 1px 0 rgba(255,255,255,.4);font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:800;cursor:pointer;padding:0 16px">Send</button>
+              <input value="{{ bp.chatDraft }}" sc-camel-on-change="{{ bp.onChatDraft }}" sc-camel-on-key-down="{{ bp.onChatKey }}" maxlength="{{ bp.chatMax }}" enterkeyhint="send" aria-label="{{ bp.chatInputAria }}" placeholder="{{ bp.chatPh }}" style="flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:16px;border:1px solid {{ bp.field }};padding:0 14px;font-family:inherit;font-size:16px;font-weight:700;color:#3B2A20;background:#fff;outline:none;box-shadow:inset 0 2px 4px rgba(150,95,15,.12)">
+              <button sc-camel-on-click="{{ bp.chatSend }}" style="flex:none;height:48px;border-radius:16px;border:none;background:linear-gradient(180deg,#FF9A5A 0%,#EE6A2E 100%);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2);box-shadow:0 10px 16px -9px rgba(220,100,40,.6),inset 0 1px 0 rgba(255,255,255,.4);font-family:'Baloo 2',sans-serif;font-size:17px;font-weight:800;cursor:pointer;padding:0 16px">Send</button>
             </div>
-            <sc-if value="{{ bf.chatAlertHint }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ bp.chatAlertHint }}" hint-placeholder-val="{{ false }}">
               <div style="font-size:12px;font-weight:700;color:#8A6E5A;line-height:1.35">🔔 Turn on alerts in the 👪 Family tab to hear about new messages on this phone.</div>
             </sc-if>
           </div>
@@ -3960,7 +3993,7 @@ class Component extends DCLogic {
       frWeeks: {}, frBoard: [], frTotals: {}, frSheet: null, frBusy: false, frBoardOpen: false, frPost: '', frReflOpen: false, nestWs: monOf(now),
       rates: cleanRates(lsGet(RKEY, null)), ratesBusy: false, fpRulesOpen: false, rateDraft: null,
       fpView: lsGet(GVKEY, 'room') === 'list' ? 'list' : 'room', fpPop: null,
-      art: null, frArtKidDraft: '', frArtDel: null, artMeals: { breakfast: {}, dinner: {} }, mealDraft: { breakfast: null, dinner: null }, shelfIdx: 0, bcPage: false, bcVV: null, bcDraft: '', bcKind: null, bcSeen: lsGet(BCSEEN, {}) || {},
+      art: null, frArtKidDraft: '', frArtDel: null, artMeals: { breakfast: {}, dinner: {} }, mealDraft: { breakfast: null, dinner: null }, shelfIdx: 0, bcPage: null, bcVV: null, bcDraft: '', bcKind: null, bcSeen: lsGet(BCSEEN, {}) || {},
       famOk: false, fam: null, famBusy: false, famErr: '', famEvents: [], famLastSeen: 0, famPlans: [], pushState: 'unknown',
       backupAt: ((lsGet(FKEY, {}) || {}).token ? (lsGet(FKEY, {}) || {}).bAt : (lsGet(VKEY, {}) || {}).bAt) || 0, moveCode: null,
       famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }, famInvited: false,
@@ -4019,7 +4052,7 @@ class Component extends DCLogic {
   setFamForm(p) { this.setState(s => ({ famForm: { ...s.famForm, ...p } })); }
   async famInit() {
     let q = null; try { q = new URLSearchParams(location.search); } catch (e) {}
-    const join = q && q.get('join'), tab = q && q.get('tab'), q0 = location.search || '', mc = q && /^\d{4}-\d{2}-\d{2}$/.test(q.get('mchat') || '') ? q.get('mchat') : '';
+    const join = q && q.get('join'), tab = q && q.get('tab'), q0 = location.search || '', mc = q && /^\d{4}-\d{2}-\d{2}$/.test(q.get('mchat') || '') ? q.get('mchat') : '', ms = q && q.get('mslot') === 'dinner' ? 'dinner' : 'breakfast';
     // Arriving from the old Lunch Buddy address: #hbmove=ABCD-2345 (this phone's one-time move code) or #hbmove= (nothing to move).
     const hm = HB_OLD ? null : /^#hbmove=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})?$/.exec(location.hash || '');
     if (hm && hm[1]) this.setState(s => ({ tab: 'family', famForm: { ...s.famForm, moveCode: hm[1].toUpperCase() } }));
@@ -4037,7 +4070,7 @@ class Component extends DCLogic {
         if (!e.data || e.data.type !== 'lb-open') return;
         let u = null; try { u = new URL(e.data.url).searchParams; } catch (err) {}
         const t = u && u.get('tab'), m = u && u.get('mchat');
-        if (m && /^\d{4}-\d{2}-\d{2}$/.test(m)) { this.bcJump(m); return; }
+        if (m && /^\d{4}-\d{2}-\d{2}$/.test(m)) { this.bcJump(m, u.get('mslot')); return; }
         this.goTab(t === 'plan' ? 'plan' : 'family');
       });
     }
@@ -4052,7 +4085,7 @@ class Component extends DCLogic {
     await this.famRefresh();
     if (HB_OLD) { await this.hbForward(q0); return; }
     if (hm) { if (hm[1] && !(this.state.fam && this.state.fam.me)) await this.redeemMove(); else if (!hm[1]) this.flash('🔥 Lunch Buddy is now Hearthbeat'); }
-    if (mc && this.famActive()) this.bcJump(mc);
+    if (mc && this.famActive()) this.bcJump(mc, ms);
     if (join && !(this.state.fam && this.state.fam.me)) setTimeout(() => { const el = document.getElementById('fam-join'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
   }
   // A newer Hearthbeat is live. Coming back after 3+ minutes away (nothing half-typed), the app reloads
@@ -4133,7 +4166,7 @@ class Component extends DCLogic {
     // Opening the Plan tab with unread notes (or replies) jumps to the first day that has one.
     const f = this.state.fam, n = id === 'plan' && f && f.notesNew > 0 && f.notesDay ? new Date(f.notesDay + 'T12:00') : null;
     const jump = n ? { fpWs: monOf(n), fpIdx: (n.getDay() + 6) % 7, ...(f.notesKid ? { fpKid: f.notesKid } : {}) } : {};
-    this.setState(s => ({ tab: id, bcPage: false, ...jump, ...(id === 'plan' && s.tab !== 'plan' ? { fpNotes: s.fpNotes.map(x => ({ ...x, wasNew: false })), fpNoteEdit: false } : {}) }),
+    this.setState(s => ({ tab: id, bcPage: null, ...jump, ...(id === 'plan' && s.tab !== 'plan' ? { fpNotes: s.fpNotes.map(x => ({ ...x, wasNew: false })), fpNoteEdit: false } : {}) }),
       () => { if (id === 'family' && this.state.famOk) this.famRefresh(); if (id === 'menu' && this.famActive()) { this.famLoadPlans(); this.frLoad(this.state.weekStart); } if (id === 'plan') { this.fpLoad(); this.frLoad(this.state.fpWs); this.calLoad(); } if (id === 'nest') this.frLoad(this.state.nestWs); });
     window.scrollTo(0, 0);
   }
@@ -5336,15 +5369,18 @@ class Component extends DCLogic {
       .then(() => this.flash('🍽️ Plate cleared'))
       .catch(() => { this.artMealSet(meal, day, prev); this.flash('⚠️ Couldn’t save that. Please try again.'); });
   }
-  // ── Breakfast chat (family app): on each day's breakfast, kids send their pick, parents suggest, anyone replies.
-  // Everyone else in the family gets an alert. On the Meals page the breakfast card stays one size: tapping it opens
-  // a full page with the plate and the chat, which closes again once you've sent something. ──
-  bcList(day) { const wk = this.state.frWeeks[iso(this.state.weekStart)]; return ((wk && wk.chat) || []).filter(c => c.day === day && c.slot === 'breakfast'); }
-  bcPageOpen() {
+  // ── Meal chats (family app): on each day's breakfast and dinner, kids send their pick, parents suggest, anyone
+  // replies. Everyone else in the family gets an alert. On the Meals page each meal's card stays one size: tapping it
+  // opens a full page with the plate and that meal's chat (bcPage says which meal), which closes again once you've
+  // sent something. ──
+  bcList(day, slot) { const wk = this.state.frWeeks[iso(this.state.weekStart)]; slot = slot || this.state.bcPage || 'breakfast'; return ((wk && wk.chat) || []).filter(c => c.day === day && c.slot === slot); }
+  bcSeenKey(day, slot) { return slot === 'dinner' ? `${day}~dinner` : day; }   // breakfast keeps the plain day key it had first
+  bcPageOpen(slot) {
     if (!this.famActive()) return;
-    this.setState({ bcPage: true, bcKind: null, mealDraft: { ...this.state.mealDraft, breakfast: null } }, () => { this.bcMarkSeen(); this.frLoad(this.state.weekStart); });
+    slot = slot === 'dinner' ? 'dinner' : 'breakfast';
+    this.setState({ bcPage: slot, bcKind: null, mealDraft: { ...this.state.mealDraft, [slot]: null } }, () => { this.bcMarkSeen(); this.frLoad(this.state.weekStart); });
   }
-  bcPageClose() { if (this.state.bcPage) this.setState(s => ({ bcPage: false, mealDraft: { ...s.mealDraft, breakfast: null } })); }
+  bcPageClose() { const slot = this.state.bcPage; if (slot) this.setState(s => ({ bcPage: null, mealDraft: { ...s.mealDraft, [slot]: null } })); }
   // While the page shows: the Meals page behind it can't scroll, the page fits the part of the screen you can see
   // (so the typing box sits just above a phone's keyboard), Escape closes it, and new messages scroll into view.
   bcSync() {
@@ -5379,28 +5415,28 @@ class Component extends DCLogic {
   }
   bcMarkSeen() {
     if (!this.state.bcPage || this.state.tab !== 'menu' || !this.famActive()) return;
-    const day = this.curKey(), l = this.bcList(day), last = l.length ? l[l.length - 1].at : 0;
-    if (!last || (this.state.bcSeen[day] || 0) >= last) return;
-    const seen = { ...this.state.bcSeen, [day]: last }, cut = iso(add(new Date(), -21));
+    const day = this.curKey(), key = this.bcSeenKey(day, this.state.bcPage), l = this.bcList(day), last = l.length ? l[l.length - 1].at : 0;
+    if (!last || (this.state.bcSeen[key] || 0) >= last) return;
+    const seen = { ...this.state.bcSeen, [key]: last }, cut = iso(add(new Date(), -21));
     Object.keys(seen).forEach(d => { if (d < cut) delete seen[d]; });
     lsSet(BCSEEN, seen); this.setState({ bcSeen: seen });
   }
-  // A kid's first dish of the day is their pick, a parent's a suggestion; after that the box writes messages.
-  bcKindNow(day) {
+  // A kid's first dish for the meal is their pick, a parent's a suggestion; after that the box writes messages.
+  bcKindNow(day, slot) {
     if (this.state.bcKind) return this.state.bcKind;
     const me = this.frMe(); if (!me) return 'msg';
     const dish = me.role === 'kid' ? 'pick' : 'idea';
-    return this.bcList(day).some(c => c.by === me.id && c.kind === dish) ? 'msg' : dish;
+    return this.bcList(day, slot).some(c => c.by === me.id && c.kind === dish) ? 'msg' : dish;
   }
   bcSend(text, kind) {
-    const day = this.curKey(), typed = text == null;
-    kind = kind || this.bcKindNow(day);
+    const day = this.curKey(), slot = this.state.bcPage || 'breakfast', typed = text == null;
+    kind = kind || this.bcKindNow(day, slot);
     const t = String(typed ? this.state.bcDraft : text).replace(/\s+/g, ' ').trim().slice(0, kind === 'msg' ? 200 : 40);
     if (!t) { this.flash(kind === 'msg' ? '✏️ Write a message first' : '✏️ Type the dish first'); return; }
     const done = kind === 'pick' ? '🙋 Sent to your family ✓' : kind === 'idea' ? '💡 Suggestion sent ✓' : '💬 Sent ✓';
     let ok = false;
     this.frDo(async () => {
-      await this.api('POST', 'rhythm/chat', { day, slot: 'breakfast', kind, text: t });
+      await this.api('POST', 'rhythm/chat', { day, slot, kind, text: t });
       ok = true;
       if (typed) this.setState({ bcDraft: '', bcKind: null });
     }, done).then(() => { this.bcMarkSeen(); if (ok) this.bcPageClose(); });
@@ -5409,11 +5445,11 @@ class Component extends DCLogic {
     if (!this.frAsk('Delete this message?')) return;
     this.frDo(() => this.api('POST', 'rhythm/chat/delete', { id: c.id }), '🗑️ Message deleted');
   }
-  // Opened from a breakfast chat alert: that day's breakfast page.
-  bcJump(day) {
+  // Opened from a meal chat alert: that day's breakfast or dinner page.
+  bcJump(day, slot) {
     const d = new Date(day + 'T12:00'); if (isNaN(d.getTime())) return;
     const ws = monOf(d), same = iso(ws) === iso(this.state.weekStart);
-    this.setState({ tab: 'menu', weekStart: ws, dayIdx: (d.getDay() + 6) % 7, bcPage: this.famActive(), bcKind: null, mealDraft: { breakfast: null, dinner: null } }, async () => {
+    this.setState({ tab: 'menu', weekStart: ws, dayIdx: (d.getDay() + 6) % 7, bcPage: this.famActive() ? (slot === 'dinner' ? 'dinner' : 'breakfast') : null, bcKind: null, mealDraft: { breakfast: null, dinner: null } }, async () => {
       if (!same) this.load();
       if (this.famActive()) { this.famLoadPlans(); await this.frLoad(ws); }
       this.bcMarkSeen();
@@ -5427,8 +5463,8 @@ class Component extends DCLogic {
     if (!t) { this.flash('✏️ Type the dish first'); return; }
     const msg = meal === 'breakfast' ? `🍳 Breakfast is ${t}` : `🍲 Dinner is ${t}`, done = () => this.setState(s => ({ mealDraft: { ...s.mealDraft, [meal]: null } }));
     if (this.famActive()) {
-      // Putting breakfast on the plate from the breakfast page counts as an answer, so the page closes.
-      const old = this.famChosen(meal, day), shut = () => { if (meal === 'breakfast') this.bcPageClose(); };
+      // Putting a dish on the plate from its meal page counts as an answer, so the page closes.
+      const old = this.famChosen(meal, day), shut = () => { if (this.state.bcPage === meal) this.bcPageClose(); };
       if (old && old.title === t) { done(); shut(); return; }
       let ok = false;
       this.frDo(async () => {
@@ -6671,33 +6707,34 @@ class Component extends DCLogic {
           const it = art ? (s.artMeals[meal] || {})[k] || null : fam ? (pick ? { t: pick.title } : null) : s.home[meal][k] ? { t: s.home[meal][k] } : null;
           const d = s.mealDraft[meal], editing = d !== null && d !== undefined;
           const setD = v => this.setState(x => ({ mealDraft: { ...x.mealDraft, [meal]: v } }));
-          // Breakfast chat (family app only).
-          const chatOn = fam && meal === 'breakfast', me = chatOn ? this.frMe() : null;
+          // The meal's chat (family app only).
+          const chatOn = fam, me = chatOn ? this.frMe() : null, Meal = meal[0].toUpperCase() + meal.slice(1);
           const chat = (() => {
             if (!chatOn || !me) return { chatOn: false };
-            const cl = ((fWk && fWk.chat) || []).filter(m => m.day === k && m.slot === meal), seenAt = s.bcSeen[k] || 0;
+            const cl = ((fWk && fWk.chat) || []).filter(m => m.day === k && m.slot === meal), seenAt = s.bcSeen[this.bcSeenKey(k, meal)] || 0;
             const fresh = cl.filter(m => m.by !== me.id && m.at > seenAt).length, last = cl[cl.length - 1];
-            const kidMe = me.role === 'kid', kind = this.bcKindNow(k), past = k < iso(new Date());
+            const kidMe = me.role === 'kid', kind = this.bcKindNow(k, meal), past = k < iso(new Date());
             const onPlate = m => m.kind !== 'msg' && !!it && it.t.toLowerCase() === m.text.toLowerCase();
             const yesText = m => `👍 Yes please, ${m.text}!`, saidYes = new Set(cl.filter(x => x.by === me.id && x.kind === 'msg').map(x => x.text));
             const kinds = kidMe ? [['pick', '🙋 My pick'], ['msg', '💬 Message']] : [['idea', '💡 Suggest'], ['msg', '💬 Message']];
             return {
-              chatOn: true, pageOpen: !!s.bcPage && s.tab === 'menu', pageOpenFn: () => this.bcPageOpen(), pageClose: () => this.bcPageClose(),
-              pageAria: `Breakfast and chat for ${FDAYSL[s.dayIdx]}, ${MON[day.getMonth()]} ${day.getDate()}`,
+              chatOn: true, pageOpen: s.bcPage === meal && s.tab === 'menu', pageOpenFn: () => this.bcPageOpen(meal), pageClose: () => this.bcPageClose(),
+              pageAria: `${Meal} and chat for ${FDAYSL[s.dayIdx]}, ${MON[day.getMonth()]} ${day.getDate()}`,
               pageTop: s.bcVV ? `${s.bcVV.top}px` : '0px', pageH: s.bcVV ? `${s.bcVV.h}px` : '100%',
               // With a phone's keyboard up, the typing box sits right on it (no room kept for the home bar).
               pagePadB: s.bcVV && s.bcVV.h < window.innerHeight - 120 ? '10px' : 'calc(env(safe-area-inset-bottom, 0px) + 12px)',
-              chatAria: `Open the breakfast chat${cl.length ? `, ${cl.length} message${cl.length > 1 ? 's' : ''}` : ''}${fresh ? `, ${fresh} new` : ''}`,
+              chatAria: `Open the ${meal} chat${cl.length ? `, ${cl.length} message${cl.length > 1 ? 's' : ''}` : ''}${fresh ? `, ${fresh} new` : ''}`,
               chatCount: cl.length ? `${cl.length}` : '', chatHasCount: cl.length > 0 && !fresh, chatFresh: fresh ? `${fresh} new` : '', chatHasFresh: fresh > 0,
-              chatPreview: last ? `${last.by === me.id ? 'You' : last.name}: ${last.kind === 'pick' ? '🙋 ' : last.kind === 'idea' ? '💡 ' : ''}${last.text}` : past ? 'No messages' : kidMe ? 'Tell your family what you’d like' : 'Suggest a breakfast, or ask what they’d like',
-              chatEmpty: cl.length === 0, chatEmptyText: past ? 'Nobody wrote about this breakfast.' : kidMe ? 'What would you like for breakfast? Send your pick and your family gets an alert.' : 'Suggest a breakfast, or ask the kids what they’d like. Everyone gets an alert.',
+              chatPreview: last ? `${last.by === me.id ? 'You' : last.name}: ${last.kind === 'pick' ? '🙋 ' : last.kind === 'idea' ? '💡 ' : ''}${last.text}` : past ? 'No messages' : kidMe ? 'Tell your family what you’d like' : `Suggest a ${meal}, or ask what they’d like`,
+              chatEmpty: cl.length === 0, chatEmptyText: past ? `Nobody wrote about this ${meal}.` : kidMe ? `What would you like for ${meal}? Send your pick and your family gets an alert.` : `Suggest a ${meal}, or ask the kids what they’d like. Everyone gets an alert.`,
+              pastNote: `This ${meal} is over, so the chat is closed.`, chatInputAria: `${Meal} chat message`,
               chatMsgs: cl.map(m => {
                 const mine = m.by === me.id, dish = m.kind !== 'msg', placed = onPlate(m);
                 return {
                   align: mine ? 'flex-end' : 'flex-start', bg: m.role === 'kid' ? '#E4F2FF' : '#FFF0CC',
                   who: `${mine ? 'You' : m.name} · ${ago(m.at)}`, isDish: dish, isMsg: !dish, text: m.text,
                   dishEmoji: dish ? foodPic(m.text, 'c' + m.id) : '', dishTag: m.kind === 'pick' ? `🙋 ${mine ? 'Your' : `${m.name}’s`} pick` : `💡 ${mine ? 'Your' : `${m.name}’s`} suggestion`,
-                  placed, canMake: dish && par && !placed && !past, make: () => this.plateSave('breakfast', k, m.text),
+                  placed, canMake: dish && par && !placed && !past, make: () => this.plateSave(meal, k, m.text), makeLabel: meal === 'dinner' ? '🍲 Make it dinner' : '🍳 Make it breakfast',
                   canYes: dish && kidMe && m.kind === 'idea' && !mine && !placed && !past && !saidYes.has(yesText(m)), yes: () => this.bcSend(yesText(m), 'msg'),
                   canDel: mine || !kidMe, del: () => this.bcDelete(m), delAria: 'Delete this message', delOrder: mine ? '0' : '2'
                 };
@@ -6708,13 +6745,14 @@ class Component extends DCLogic {
               chatDraft: s.bcDraft, onChatDraft: e => this.setState({ bcDraft: e.target.value }),
               onChatKey: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.bcSend(); } },
               chatSend: () => this.bcSend(), chatMax: kind === 'msg' ? '200' : '40',
-              chatPh: kind === 'pick' ? 'What would you like? e.g. Waffles' : kind === 'idea' ? 'Suggest a breakfast, e.g. Oatmeal' : 'Write a message…',
+              chatPh: kind === 'pick' ? `What would you like? e.g. ${c.pickEx}` : kind === 'idea' ? `Suggest a ${meal}, e.g. ${c.ideaEx}` : 'Write a message…',
               chatAlertHint: !!(s.fam && s.fam.pushOn === false)
             };
           })();
           // In the family app the breakfast plate is a button that opens the breakfast page; elsewhere the dish box sits under it.
-          const open = () => this.bcPageOpen(), pastDay = k < iso(new Date());
+          const open = () => this.bcPageOpen(meal), pastDay = k < iso(new Date());
           return {
+            ...c.theme, isBf: meal === 'breakfast', isDn: meal === 'dinner',
             day: `${FDAYSL[s.dayIdx]}, ${MON[day.getMonth()]} ${day.getDate()}`, emoji: it ? foodPic(it.t, meal[0] + k) : '🍽️', emojiOp: it ? '1' : '.32',
             title: it ? it.t : par ? c.ask : c.surprise,
             sub: it ? c.love : chatOn ? (par ? 'Tap to set it or suggest one' : pastDay ? 'Tap to see the chat' : 'Tap to send your pick 🙋') : par ? (solo ? 'Type the dish below.' : 'Type the dish below. Everyone sees it here.') : c.wait,
@@ -6731,11 +6769,21 @@ class Component extends DCLogic {
             ideasLabel: ideas.length ? `💡 ${ideas.length} idea${ideas.length > 1 ? 's' : ''} up for a vote ›` : '💡 Suggest a dish ›', onIdeas: () => { if (chatOn) this.bcPageClose(); this.frMealOpen(k, meal); }
           };
         };
-        return {
+        const meals = {
           showDinner: true, showBreakfast: true,
-          bf: plate('breakfast', { ask: 'What’s for breakfast?', surprise: 'Breakfast is a surprise', love: 'Made fresh this morning ☀️', wait: 'A parent will put breakfast here.', ph: 'e.g. Pancakes and berries' }),
-          dn: plate('dinner', { ask: 'What’s cooking tonight?', surprise: 'Dinner’s a surprise tonight', love: 'Made with love at home 💛', wait: 'A parent will put tonight’s dinner here.', ph: 'e.g. Chicken soup and rice' })
+          bf: plate('breakfast', { ask: 'What’s for breakfast?', surprise: 'Breakfast is a surprise', love: 'Made fresh this morning ☀️', wait: 'A parent will put breakfast here.', ph: 'e.g. Pancakes and berries', pickEx: 'Waffles', ideaEx: 'Oatmeal',
+            // Colours of the full breakfast page (the dinner page uses the dinner card's).
+            theme: { pageEmoji: '🌅', pageLabel: 'Breakfast at home', chatTitle: '💬 Breakfast chat', accent: '#A4660E', line: '#F2DDA8', field: '#F0DCA8', barBg: '#FFFAEC',
+              pageBg: 'radial-gradient(110% 55% at 100% 0%,rgba(255,206,84,.5) 0%,rgba(255,206,84,0) 60%),linear-gradient(180deg,#FFF3D2 0%,#FFFAEC 45%,#FBF3E8 100%)',
+              rowBg: 'repeating-linear-gradient(0deg,rgba(232,160,30,.15) 0 13px,transparent 13px 26px),repeating-linear-gradient(90deg,rgba(232,160,30,.15) 0 13px,transparent 13px 26px),#FFF6DD',
+              ring: 'radial-gradient(circle closest-side,#FFFFFF 0 60%,#EFE6DB 62% 64%,#FFFFFF 66% 80%,#E2A93A 81% 83%,#FFFFFF 84% 86%,#E2A93A 87% 88%,#FBF7F1 90% 100%)' } }),
+          dn: plate('dinner', { ask: 'What’s cooking tonight?', surprise: 'Dinner’s a surprise tonight', love: 'Made with love at home 💛', wait: 'A parent will put tonight’s dinner here.', ph: 'e.g. Chicken soup and rice', pickEx: 'Tacos', ideaEx: 'Chicken soup',
+            theme: { pageEmoji: '🏡', pageLabel: 'Dinner at home', chatTitle: '💬 Dinner chat', accent: '#9A5B3A', line: '#F0DCC6', field: '#EBD3BE', barBg: '#FFF9F1',
+              pageBg: 'radial-gradient(120% 55% at 50% 0%,rgba(255,210,140,.42) 0%,rgba(255,210,140,0) 62%),linear-gradient(180deg,#FFF9F1 0%,#FCEEE0 100%)',
+              rowBg: 'repeating-linear-gradient(0deg,rgba(214,98,88,.16) 0 13px,transparent 13px 26px),repeating-linear-gradient(90deg,rgba(214,98,88,.16) 0 13px,transparent 13px 26px),#FFF6EE',
+              ring: 'radial-gradient(circle closest-side,#FFFFFF 0 60%,#EFE6DB 62% 64%,#FFFFFF 66% 80%,#E5917D 81% 83%,#FFFFFF 84% 86%,#E5917D 87% 88%,#FBF7F1 90% 100%)' } })
         };
+        return { ...meals, bp: s.bcPage === 'dinner' ? meals.dn : meals.bf };   // bp: the meal whose full page is open
       })(),
       days, trayCells, isLoading: !wkend && s.loading && !menu, noMenu: !wkend && !s.loading && !menu,
       addonCols: addCorner ? '1' : '2', addonRows: addCorner && lastN % 2 === 0 ? '2' : '1',

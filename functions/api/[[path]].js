@@ -1179,7 +1179,7 @@ const ROUTES = {
     const meal = slot === 'dinner' ? 'dinner' : 'breakfast', when = `${meal[0].toUpperCase() + meal.slice(1)} on ${dayLabel(day)}`;
     const title = kind === 'pick' ? `🙋 ${me.nickname} wants ${text}` : kind === 'idea' ? `💡 ${me.nickname} suggests ${text}` : `💬 ${me.nickname} · ${meal} chat`;
     const msgBody = kind === 'msg' ? text : `${when}. Tap to reply.`;
-    await notifyFamily(env, me, { title, body: msgBody, tag: `mchat-${slot}-${day}`, url: `/?tab=menu&mchat=${day}` }, waitUntil);
+    await notifyFamily(env, me, { title, body: msgBody, tag: `mchat-${slot}-${day}`, url: `/?tab=menu&mchat=${day}${slot === 'dinner' ? '&mslot=dinner' : ''}` }, waitUntil);
     return json({ ok: true, msg: { id, day, slot, kind, text, by: me.id, name: me.nickname, role: me.role, at: t } });
   },
   // The writer can take a message back; parents can remove any.
