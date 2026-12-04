@@ -2799,6 +2799,14 @@ label:has(input[data-daypick]:focus-visible),label:has(select[data-kidpick]:focu
     <div role="status" style="position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;z-index:11;white-space:nowrap;max-width:calc(100% - 48px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 14px 28px -10px rgba(59,42,32,.5),0 2px 6px rgba(59,42,32,.12),inset 0 -2px 0 rgba(120,90,60,.06)">{{ toast }}</div>
   </sc-if>
 
+  <sc-if value="{{ hbUpdate }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed;top:calc(env(safe-area-inset-top, 0px) + 10px);left:50%;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 5px 5px 16px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 14px 28px -10px rgba(59,42,32,.5),0 2px 6px rgba(59,42,32,.12);color:#3B2A20">
+      <span style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">✨ Hearthbeat has an update</span>
+      <button sc-camel-on-click="{{ hbUpdateNow }}" style="flex:none;height:36px;padding:0 14px;margin-left:6px;border-radius:999px;border:none;background:linear-gradient(180deg,#FFD873 0%,#F4B740 100%);box-shadow:0 6px 12px -7px rgba(190,130,20,.6),inset 0 1px 0 rgba(255,255,255,.55);font-family:inherit;font-weight:800;font-size:14px;color:#3B2A20;cursor:pointer">Refresh</button>
+      <button sc-camel-on-click="{{ hbUpdateLater }}" aria-label="Later" style="flex:none;width:36px;height:36px;border-radius:999px;border:none;background:transparent;font-size:16px;font-weight:800;color:#8A7466;cursor:pointer">✕</button>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ hasCelebrate }}" hint-placeholder-val="{{ false }}">
     <div style="position:fixed;inset:0;background:rgba(59,42,32,.55);z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden">
       {{ confetti }}
@@ -3057,6 +3065,8 @@ const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'nu
 const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // ── Lunch Buddy is now Hearthbeat (Dec 2026). The old address hands each phone over to the new one with a one-time move code. ──
 const HB_HOST = 'hearthbeat.pages.dev';
+// This page's build, filled in by tools/build.py; /version.json names the build that is live now.
+const HB_BUILD = '__HB_BUILD__';
 const HB_OLD = (() => { try { const h = location.hostname; return /(^|\.)lunch-buddy\.pages\.dev$/.test(h) || (h === 'localhost' && localStorage.getItem('hb-test-old') === '1'); } catch (e) { return false; } })();
 const hbDest = () => { const h = location.hostname; if (h === 'localhost') return `http://127.0.0.1:${location.port}`; return 'https://' + (/^family-sharing\./.test(h) ? 'family-sharing.' : '') + HB_HOST; };
 const hbAlone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
@@ -3845,7 +3855,7 @@ class Component extends DCLogic {
       famOk: false, fam: null, famBusy: false, famErr: '', famEvents: [], famLastSeen: 0, famPlans: [], pushState: 'unknown',
       backupAt: ((lsGet(FKEY, {}) || {}).token ? (lsGet(FKEY, {}) || {}).bAt : (lsGet(VKEY, {}) || {}).bAt) || 0, moveCode: null,
       famForm: { familyName: '', startName: '', code: '', joinName: '', role: 'kid', moveCode: '' }, famInvited: false,
-      hbOld: HB_OLD, hbMove: HB_OLD ? { busy: true } : null
+      hbOld: HB_OLD, hbMove: HB_OLD ? { busy: true } : null, hbUpdate: false
     };
     // Version 2 merged Quests + Aviary into the Nest and added goal badges. Goals already met count as seen,
     // so nobody opens the update to a pile of pop-ups.
@@ -3921,14 +3931,36 @@ class Component extends DCLogic {
       });
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') this.famRefresh();
-      else if (this.backupDirty()) { clearTimeout(this._bT); this.backupNow(true); }
+      if (document.visibilityState === 'visible') { this.famRefresh(); this.hbCheckUpdate(Date.now() - (this._hiddenAt || Date.now())); }
+      else { this._hiddenAt = Date.now(); if (this.backupDirty()) { clearTimeout(this._bT); this.backupNow(true); } }
     });
-    this._famTimer = setInterval(() => { if (document.visibilityState === 'visible') this.famRefresh(); }, 60000);
+    this._updTick = 0;
+    this._famTimer = setInterval(() => { if (document.visibilityState === 'visible') { this.famRefresh(); if (++this._updTick % 10 === 0) this.hbCheckUpdate(0); } }, 60000);
     await this.famRefresh();
     if (HB_OLD) { await this.hbForward(q0); return; }
     if (hm) { if (hm[1] && !(this.state.fam && this.state.fam.me)) await this.redeemMove(); else if (!hm[1]) this.flash('🔥 Lunch Buddy is now Hearthbeat'); }
     if (join && !(this.state.fam && this.state.fam.me)) setTimeout(() => { const el = document.getElementById('fam-join'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
+  }
+  // A newer Hearthbeat is live. Coming back after 3+ minutes away (nothing half-typed), the app reloads
+  // by itself; otherwise a small "Refresh" bar offers it. Home Screen icons keep this page in memory,
+  // so without this they would show the old version until iPhone closes them.
+  async hbCheckUpdate(away) {
+    if (HB_OLD || /^__/.test(HB_BUILD) || this._updBusy) return;
+    this._updBusy = true;
+    let v = '';
+    try { const r = await fetch('/version.json', { cache: 'no-store' }); if (r.ok) v = String(((await r.json()) || {}).build || ''); } catch (e) {}
+    this._updBusy = false;
+    if (!v || v === HB_BUILD) return;
+    let tried = ''; try { tried = sessionStorage.getItem('hb-upd-tried') || ''; } catch (e) {}
+    const el = document.activeElement, typing = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if (away >= 180000 && !typing && tried !== v) { this.hbReload(v); return; }
+    if (!this.state.hbUpdate) this.setState({ hbUpdate: true });
+  }
+  hbReload(v) {
+    // Saved stuff is already on the phone; a pending family backup stays marked and runs after the reload.
+    try { if (v) sessionStorage.setItem('hb-upd-tried', v); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(this.saveData())); } catch (e) {}
+    location.reload();
   }
   // Old address only: back up this phone, make it a one-time move code and send it to Hearthbeat,
   // where it signs in and brings the saved stuff back. Home Screen icons get the steps instead.
@@ -6624,6 +6656,7 @@ class Component extends DCLogic {
       hbShow: !!s.hbOld, hbBusy: !!(s.hbMove && s.hbMove.busy), hbErr: !!(s.hbMove && s.hbMove.err), hbSteps: !!(s.hbMove && s.hbMove.url),
       hbHasCode: !!(s.hbMove && s.hbMove.code), hbCode: (s.hbMove && s.hbMove.code) || '', hbHost: hbDest().replace(/^https?:\/\//, ''), hbUrl: hbDest() + '/',
       hbRetry: () => this.hbForward(''),
+      hbUpdate: !!s.hbUpdate && !s.hbOld, hbUpdateNow: () => this.hbReload(''), hbUpdateLater: () => this.setState({ hbUpdate: false }),
       hasCelebrate: !!s.celebrate, celebrate: { ...c, rarityBg: RARITY[c.rarity] }, closeCelebrate: () => this.nextCelebrate(), celebrateBtn: s.queue.length ? 'Next ›' : 'Nice 🪶',
       confetti: confettiEls ? React.createElement('div', { style: { position: 'absolute', inset: 0, pointerEvents: 'none' } }, confettiEls) : null,
       medal: s.celebrate ? React.createElement('div', { key: c.id, style: { margin: '18px auto 8px', width: 150, height: 150, borderRadius: '50%', background: c.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 78, boxShadow: `0 0 0 8px #fff, 0 0 0 12px ${c.color}, 0 22px 34px -12px rgba(59,42,32,.55)`, animation: 'lb-pop .7s cubic-bezier(.3,1.6,.5,1) both' } },
